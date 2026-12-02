@@ -131,3 +131,25 @@ test("installed app can reopen the most recent redacted story offline", async ({
 		page.getByRole("link", { name: "Data by GeckoTerminal" }),
 	).toBeVisible();
 });
+
+test("wallet controls wait for hydration on a cold load", async ({ page }) => {
+	let unblock = () => {};
+	const scriptsReady = new Promise<void>((resolve) => {
+		unblock = resolve;
+	});
+	await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, async (route) => {
+		await scriptsReady;
+		await route.continue();
+	});
+	const wallet = page.getByLabel("Your Solana wallet");
+	const submit = page.getByRole("button", { name: "Reveal my wrap" });
+	try {
+		await page.goto("/", { waitUntil: "commit" });
+		await expect(wallet).toBeDisabled();
+		await expect(submit).toBeDisabled();
+	} finally {
+		unblock();
+	}
+	await expect(wallet).toBeEnabled();
+	await expect(submit).toBeEnabled();
+});

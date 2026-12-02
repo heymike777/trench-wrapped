@@ -3,7 +3,7 @@
 import { ArrowRight, ArrowUpRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isAddress } from "@/lib/wallet";
 
 type ConnectFeature = {
@@ -27,11 +27,16 @@ export function WalletForm({
 	const [address, setAddress] = useState("");
 	const [choices, setChoices] = useState<WalletChoice[] | null>(null);
 	const [busy, setBusy] = useState(false);
+	const [ready, setReady] = useState(false);
 	const [connecting, setConnecting] = useState(false);
 	const [error, setError] = useState("");
 	const router = useRouter();
 	const field = useRef<HTMLInputElement>(null);
 	const dialog = useRef<HTMLDialogElement>(null);
+
+	useEffect(() => {
+		setReady(true);
+	}, []);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -155,7 +160,7 @@ export function WalletForm({
 
 	return (
 		<div className="wallet-entry">
-			<form onSubmit={submit} aria-busy={busy}>
+			<form onSubmit={submit} aria-busy={busy || !ready}>
 				<label htmlFor="wallet-address">Your Solana wallet</label>
 				<div className="wallet-input">
 					<Wallet aria-hidden size={19} />
@@ -163,6 +168,7 @@ export function WalletForm({
 						ref={field}
 						id="wallet-address"
 						name="wallet"
+						disabled={!ready}
 						value={address}
 						onChange={(event) => {
 							setAddress(event.target.value);
@@ -188,7 +194,7 @@ export function WalletForm({
 				<button
 					className="primary-button wallet-submit"
 					type="submit"
-					disabled={busy}
+					disabled={!ready || busy}
 				>
 					{busy ? "Starting your wrap…" : "Reveal my wrap"}{" "}
 					<ArrowRight size={20} aria-hidden />
@@ -206,7 +212,12 @@ export function WalletForm({
 				)}
 			</form>
 			<div className="wallet-alternatives">
-				<button type="button" className="text-button" onClick={pickWallet}>
+				<button
+					type="button"
+					className="text-button"
+					disabled={!ready}
+					onClick={pickWallet}
+				>
 					<Wallet size={16} aria-hidden /> Connect wallet
 				</button>
 				{allowSample && (
