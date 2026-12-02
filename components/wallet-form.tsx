@@ -175,6 +175,8 @@ export function WalletForm({
 							setError("");
 						}}
 						placeholder="Wallet address or SNS name"
+						inputMode="text"
+						enterKeyHint="go"
 						autoComplete="off"
 						autoCorrect="off"
 						autoCapitalize="none"

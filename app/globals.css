@@ -182,7 +182,8 @@ button:disabled {
 	background: none;
 	border-radius: 4px;
 	height: 48px;
-	font-size: 14px;
+	/* iOS Safari can zoom when a focused text field is smaller than 16px. */
+	font-size: max(16px, 1rem);
 }
 .wallet-input input::placeholder {
 	color: var(--subtle);

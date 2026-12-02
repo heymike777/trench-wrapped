@@ -12,8 +12,15 @@ test("mobile landing, wallet validation, recorded story and downloadable cards",
 	expect(
 		await page.evaluate(() => document.documentElement.scrollWidth),
 	).toBeLessThanOrEqual(390);
-	await page.getByLabel("Your Solana wallet").fill("invalid");
-	await page.getByRole("button", { name: "Reveal my wrap" }).click();
+	const wallet = page.getByLabel("Your Solana wallet");
+	expect(
+		await wallet.evaluate((input) =>
+			parseFloat(getComputedStyle(input).fontSize),
+		),
+	).toBeGreaterThanOrEqual(16);
+	await expect(wallet).toHaveAttribute("enterkeyhint", "go");
+	await wallet.fill("invalid");
+	await wallet.press("Enter");
 	await expect(page.locator("#wallet-error")).toContainText("valid Solana");
 	await page.getByRole("link", { name: "Try a sample" }).click();
 	await expect(
