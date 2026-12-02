@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+
+test("mobile landing, wallet validation, recorded story and downloadable cards", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Your Solana/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByLabel("Your Solana wallet").fill("invalid");
+  await page.getByRole("button", { name: "Reveal my wrap" }).click();
+  await expect(page.locator("#wallet-error")).toContainText("valid Solana");
+  await page.getByRole("link", { name: "Try a sample" }).click();
+  await expect(page.getByRole("heading", { name: "A wallet in the trenches." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Data by GeckoTerminal" })).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "The year in swaps." })).toBeVisible();
+  await page.getByRole("button", { name: "Matched realized PnL" }).click();
+  await expect(page.locator(".story-value")).toContainText("$");
+  await page.getByRole("button", { name: "Hide dollar amounts" }).click();
+  await expect(page.locator(".story-value")).toHaveText("Hidden");
+
+  const download = await page.getByRole("link", { name: "Save image" }).getAttribute("href");
+  expect(download).toContain("mode=pct");
+  for (const [url, width, height] of [
+    [download!, 1080, 1920],
+    ["/api/og/sample/summary.png?size=og", 1200, 630],
+  ] as const) {
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/image\/png/);
+    const body = await response.body();
+    expect(body.readUInt32BE(16)).toBe(width);
+    expect(body.readUInt32BE(20)).toBe(height);
+  }
+
+  await page.evaluate(() => {
+    window.open = ((url: string) => {
+      document.body.dataset.intent = url;
+      return null;
+    }) as typeof window.open;
+  });
+  await page.getByRole("button", { name: "Share on X" }).click();
+  const intent = new URL((await page.locator("body").getAttribute("data-intent"))!);
+  expect(intent.origin + intent.pathname).toBe("https://x.com/intent/post");
+  expect(new URL(intent.searchParams.get("url")!).searchParams.get("mode")).toBe("pct");
+});
+
+test("data surfaces and battle card are attributed and unavailable wraps have a recovery path", async ({ page, request }) => {
+  for (const [path, title] of [
+    ["/methodology", "Methodology."], ["/insights", "State of Solana Degens 2026."],
+    ["/vs/sample/sample-heavy", "Awaiting comparable data."],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.locator("main .attribution").first()).toBeVisible();
+  }
+  expect((await request.get("/api/og/sample/vs.png?against=sample-heavy")).ok()).toBeTruthy();
+  await page.goto("/w/invalid");
+  await expect(page.getByRole("heading", { name: "This wrap is unavailable." })).toBeVisible();
+});
+
+test("read-only Solana Action returns attributed metadata and links to the recap", async ({ request }) => {
+  const path = "/api/actions/wrap/sample";
+  const response = await request.get(path);
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()["access-control-allow-origin"]).toBe("*");
+  const metadata = await response.json();
+  expect(metadata.description).toMatch(/Data by GeckoTerminal/);
+  expect(metadata.links.actions[0].type).toBe("external-link");
+  const action = await request.post(path);
+  expect(action.ok()).toBeTruthy();
+  expect(new URL((await action.json()).externalLink).pathname).toBe("/w/sample");
+});

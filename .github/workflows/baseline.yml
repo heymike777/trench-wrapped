@@ -1,0 +1,26 @@
+name: Sample active wallets
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 4 * * 1'
+permissions:
+  contents: read
+concurrency: solwrap-baseline
+jobs:
+  sample:
+    if: vars.SOLWRAP_SAMPLE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm baseline

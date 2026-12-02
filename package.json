@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,12 +14,19 @@
     "lint": "biome lint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "probe": "tsx scripts/probe.ts",
-    "wrap": "tsx scripts/wrap.ts",
-    "record": "tsx scripts/record-fixtures.ts",
-    "baseline": "tsx scripts/baseline.ts"
+    "probe": "node --env-file-if-exists=.env.local --import tsx scripts/probe.ts",
+    "wrap": "node --env-file-if-exists=.env.local --import tsx scripts/wrap.ts",
+    "record": "node --env-file-if-exists=.env.local --import tsx scripts/record-fixtures.ts",
+    "baseline": "node --env-file-if-exists=.env.local --import tsx scripts/baseline.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@solana-mobile/wallet-standard-mobile": "^0.7.1",
+    "@solana-name-service/sns-sdk-kit": "^1.0.1",
+    "@solana/actions": "^1.6.6",
+    "@solana/kit": "^6.10.0",
     "@upstash/redis": "^1.36.0",
     "@wallet-standard/app": "^1.1.0",
     "bs58": "^6.0.0",

@@ -1,0 +1,8 @@
+{
+  "files": { "includes": ["**", "!!.next", "!!node_modules", "!!.solwrap", "!!playwright-report", "!!test-results"] },
+  "linter": { "enabled": true },
+  "overrides": [
+    { "includes": ["app/globals.css"], "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } } },
+    { "includes": ["app/api/og/**"], "linter": { "rules": { "performance": { "noImgElement": "off" } } } }
+  ]
+}

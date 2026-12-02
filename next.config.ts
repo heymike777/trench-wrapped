@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { "/api/og/**": ["./public/eclipse-card.jpg", "./public/coingecko.png", "./public/geckoterminal.png"] },
   async headers() {
     return [
       { source: "/:path*", headers: [

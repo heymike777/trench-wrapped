@@ -1,0 +1,233 @@
+{
+  "label": "Recorded high-activity sample",
+  "source": "geckoterminal",
+  "sample": "Recorded high-activity sample · Dec 2, 2026",
+  "asOf": "2026-12-02T07:56:00.000Z",
+  "slides": [
+    {
+      "id": "intro",
+      "label": "Recorded sample",
+      "title": "A wallet in the trenches.",
+      "value": "2026",
+      "unit": "text",
+      "description": "Recorded high-activity sample · Dec 2, 2026",
+      "tone": "lime"
+    },
+    {
+      "id": "activity",
+      "label": "Trading activity",
+      "title": "The year in swaps.",
+      "value": "199",
+      "unit": "count",
+      "description": "Swap rows reported by the data source, excluding anomalous trades and trades priced below $0.05.",
+      "highlights": [
+        {
+          "label": "Tokens traded",
+          "value": "3"
+        },
+        {
+          "label": "Active UTC days",
+          "value": "1"
+        },
+        {
+          "label": "Reported volume",
+          "value": "57206.4031679449148546136921634823908727105317201",
+          "money": true
+        },
+        {
+          "label": "Busiest UTC day",
+          "value": "2026-12-02"
+        }
+      ],
+      "tone": "lime"
+    },
+    {
+      "id": "pnl",
+      "label": "Matched realized PnL",
+      "title": "You came out ahead.",
+      "value": "13.2931377729081033920505897014333667682790221398",
+      "unit": "usd",
+      "description": "Realized result on matched sells in the available trades, before fees.",
+      "highlights": [
+        {
+          "label": "Sell volume matched",
+          "value": "42.9",
+          "percent": true
+        },
+        {
+          "label": "Token buys",
+          "value": "25387.5769868688071651458420394741776850029549227",
+          "money": true
+        }
+      ],
+      "trend": [
+        13.293137772908103
+      ],
+      "tone": "lime"
+    },
+    {
+      "id": "win-loss",
+      "label": "The extremes",
+      "title": "Win some. Lose some.",
+      "value": "USELESS",
+      "unit": "text",
+      "description": "Largest matched realized token results in the available trades.",
+      "highlights": [
+        {
+          "label": "Best · USELESS",
+          "value": "22.0343614891397838697451178629181575847722359565",
+          "money": true
+        },
+        {
+          "label": "Worst · TRUMP",
+          "value": "-8.7412237162316804776945281614847908164932138167",
+          "money": true
+        }
+      ],
+      "tone": "pink"
+    },
+    {
+      "id": "venues",
+      "label": "Trading venues",
+      "title": "Your usual haunts.",
+      "value": "Meteora",
+      "unit": "text",
+      "description": "Underlying pool venues ranked by their share of reported volume.",
+      "bars": [
+        {
+          "label": "Meteora",
+          "value": 75.22921134327744
+        },
+        {
+          "label": "Raydium",
+          "value": 24.770788656722562
+        }
+      ],
+      "tone": "mint"
+    },
+    {
+      "id": "clock",
+      "label": "The trading clock",
+      "title": "When you came online.",
+      "value": "07:00",
+      "unit": "text",
+      "description": "Busiest hour in UTC. Streaks use UTC dates.",
+      "trend": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        21,
+        177,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "highlights": [
+        {
+          "label": "Midnight to 6 a.m.",
+          "value": "0.5025125628140703",
+          "percent": true
+        },
+        {
+          "label": "Weekend trades",
+          "value": "0",
+          "percent": true
+        },
+        {
+          "label": "Longest streak",
+          "value": "1 days"
+        }
+      ],
+      "tone": "violet"
+    },
+    {
+      "id": "archetype",
+      "label": "Trader archetype",
+      "title": "Sample trading archetype.",
+      "value": "The Steady Trencher",
+      "unit": "text",
+      "description": "Consistency is a flex.",
+      "highlights": [
+        {
+          "label": "Counted swaps",
+          "value": "199"
+        },
+        {
+          "label": "Tokens tried",
+          "value": "3"
+        },
+        {
+          "label": "Late-night trades",
+          "value": "0.5025125628140703",
+          "percent": true
+        }
+      ],
+      "tone": "violet"
+    },
+    {
+      "id": "summary",
+      "label": "Recorded sample",
+      "title": "The sample recap.",
+      "value": "13.2931377729081033920505897014333667682790221398",
+      "unit": "usd",
+      "description": "Matched realized PnL before network fees.",
+      "highlights": [
+        {
+          "label": "Tokens tried",
+          "value": "3"
+        },
+        {
+          "label": "Counted swaps",
+          "value": "199"
+        },
+        {
+          "label": "Archetype",
+          "value": "The Steady Trencher"
+        }
+      ],
+      "tone": "lime"
+    }
+  ],
+  "notes": [
+    "Recorded from 12 public GeckoTerminal Solana pool feeds. Wallet addresses and transaction identifiers were removed.",
+    "Less than 70% of sell volume has a matching cost basis in the available trades. Unmatched proceeds are omitted from PnL.",
+    "3 open token positions could not be fully priced or verified.",
+    "The sample covers recent trades in selected pools. It represents a subset of one anonymized wallet’s activity.",
+    "The archetype reflects the available sample only."
+  ],
+  "compare": {
+    "roi": null,
+    "hold": null,
+    "survival": null,
+    "timing": null,
+    "tokens": null
+  },
+  "slug": "sample-heavy",
+  "version": "bf4274e4c2b5",
+  "calls": [
+    {
+      "endpoint": "GeckoTerminal /api/v2/networks/solana/pools/{address}/trades",
+      "requests": 12,
+      "cached": 0,
+      "statuses": [
+        200
+      ]
+    }
+  ]
+}
