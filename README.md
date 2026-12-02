@@ -2,7 +2,14 @@
 
 **Your 2026 on Solana, wrapped.** SolWrap turns a Solana wallet’s trades, token prices, and liquidity into a year-end story, share cards, and wallet comparisons. Built during the December 2026 Long Tail hackathon for the Analytics, Data & Media track.
 
-[Data by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solwrap&utm_medium=referral) · [Hackathon](https://superteam.fun/earn/hackathon/long-tail)
+[Live app](https://trench-wrapped-kappa.vercel.app) · [Recorded demo](https://trench-wrapped-kappa.vercel.app/demo) · [Data by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solwrap&utm_medium=referral) · [Hackathon](https://superteam.fun/earn/hackathon/long-tail)
+
+## Preview
+
+![SolWrap landing page](docs/screenshots/landing.webp)
+
+![Illustrated recorded story on a phone](docs/screenshots/story.webp)
+![Generated share card for the recorded sample](docs/screenshots/share-card.webp)
 
 ## Run locally
 
@@ -45,7 +52,7 @@ SolWrap parses inputs with Zod, accounts in decimals and keeps USD amounts as st
 
 ## How Solana is used
 
-CoinGecko supplies public Solana DEX trade data. Pasting an address or connecting through Wallet Standard fills the same public address field. Android Chrome can discover Mobile Wallet Adapter. A `.sol` lookup uses the official Solana Name Service SDK and a Solana mainnet RPC endpoint. Viewing a story requires neither a transaction nor a message signature.
+CoinGecko supplies public Solana DEX trade data. Pasting an address or connecting through Wallet Standard fills the same public address field. Android Chrome can discover Mobile Wallet Adapter. A `.sol` lookup uses the official Solana Name Service SDK and a Solana mainnet RPC endpoint. The current SDK handles .sns, and the legacy SDK supports older .sol names. Viewing a story requires neither a transaction nor a message signature.
 
 ## Architecture and deployment
 
@@ -67,8 +74,10 @@ To collect the first Insights snapshot, run `pnpm baseline 3000` with the same R
 
 ## Method and privacy
 
-Open `/methodology` for formulas, eligibility, and limitations. The coverage drawer shows the request types, completion status, and important gaps. Recent or incompletely indexed transactions may affect results. Unmatched sells are omitted from realized PnL, current balances can be unpriced, and network fees are excluded. SolWrap is for informational use.
+Open [Methodology](https://trench-wrapped-kappa.vercel.app/methodology) for formulas, eligibility, and limitations. The coverage drawer shows the request types, completion status, and important gaps. Recent or incompletely indexed transactions may affect results. Unmatched sells are omitted from realized PnL, current balances can be unpriced, and network fees are excluded. SolWrap is for informational use.
 
 Wraps use opaque, unlisted URLs and abbreviated wallet labels. Streamer mode uses separate, redacted share links. A deletion key is stored in the browser that created the wrap. Redis stores derived recaps and short-lived provider caches. The public demo is separately attributed to GeckoTerminal.
 
-[API notes](docs/api-notes.md) · [Release checklist and demo outline](docs/release.md) · [MIT license](LICENSE)
+[API notes](docs/api-notes.md) · [Accounting definitions](docs/methodology.md) · [Release checklist and demo outline](docs/release.md) · [MIT license](LICENSE)
+
+The CoinGecko and GeckoTerminal attribution marks come from the [official brand kit](https://brand.coingecko.com/resources/brand-kit).

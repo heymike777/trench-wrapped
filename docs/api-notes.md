@@ -31,3 +31,5 @@ Run `pnpm probe <active-address>`, using a wallet with independently known Janâ€
 Pending observations include the earliest available Solana wallet history, exact range cap and inclusivity, real cursor behavior, repeated trade signatures inside multi-hop routes, balance mint format, and comparison against CoinGeckoâ€™s lifetime PnL. The wallet engine currently treats each unique trade row as a pool-routed swap and explicitly labels the unit of measurement.
 
 For pool OHLCV fallback, the request explicitly selects the traded token address. Pool defaults can return the base-token series even if the wallet traded the quote token.
+
+Solana Name Service resolves a separate input identifier. The current SNS Kit release reports legacy .sol names as unsupported. The isolated legacy adapter attempts those names through the same configured mainnet RPC, while current .sns names use SNS Kit.

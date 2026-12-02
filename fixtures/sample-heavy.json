@@ -162,6 +162,7 @@
       "title": "Sample trading archetype.",
       "value": "The Steady Trencher",
       "unit": "text",
+      "portrait": "trencher",
       "description": "Consistency is a flex.",
       "highlights": [
         {
@@ -186,6 +187,7 @@
       "title": "The sample recap.",
       "value": "13.2931377729081033920505897014333667682790221398",
       "unit": "usd",
+      "portrait": "trencher",
       "description": "Matched realized PnL before network fees.",
       "highlights": [
         {
@@ -219,7 +221,7 @@
     "tokens": null
   },
   "slug": "sample-heavy",
-  "version": "bf4274e4c2b5",
+  "version": "ae1dc400db6f",
   "calls": [
     {
       "endpoint": "GeckoTerminal /api/v2/networks/solana/pools/{address}/trades",

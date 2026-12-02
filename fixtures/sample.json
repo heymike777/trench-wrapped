@@ -17,13 +17,13 @@
       "id": "activity",
       "label": "Trading activity",
       "title": "The year in swaps.",
-      "value": "15",
+      "value": "28",
       "unit": "count",
       "description": "Swap rows reported by the data source, excluding anomalous trades and trades priced below $0.05.",
       "highlights": [
         {
           "label": "Tokens traded",
-          "value": "11"
+          "value": "2"
         },
         {
           "label": "Active UTC days",
@@ -31,7 +31,7 @@
         },
         {
           "label": "Reported volume",
-          "value": "1119.39253079251184996553463216324785512843236605",
+          "value": "13001.0922351206334607381053142482938529071737102",
           "money": true
         },
         {
@@ -45,23 +45,23 @@
       "id": "pnl",
       "label": "Matched realized PnL",
       "title": "You came out ahead.",
-      "value": "0.0020867055857605223265896308135496346595134506453",
+      "value": "13.011292098264336699224756521235129909190382044",
       "unit": "usd",
       "description": "Realized result on matched sells in the available trades, before fees.",
       "highlights": [
         {
           "label": "Sell volume matched",
-          "value": "1.5",
+          "value": "100.0",
           "percent": true
         },
         {
           "label": "Token buys",
-          "value": "1016.30000023892077535696015633139769746455066201",
+          "value": "11801.2686022048452514125033193411589956942165604",
           "money": true
         }
       ],
       "trend": [
-        0.0020867055857605224
+        13.011292098264336
       ],
       "tone": "lime"
     },
@@ -69,18 +69,13 @@
       "id": "win-loss",
       "label": "The extremes",
       "title": "Win some. Lose some.",
-      "value": "BUFFETT",
+      "value": "USELESS",
       "unit": "text",
       "description": "Largest matched realized token results in the available trades.",
       "highlights": [
         {
-          "label": "Best · BUFFETT",
-          "value": "0.0027761897792784960301127653842733238613980877123",
-          "money": true
-        },
-        {
-          "label": "Worst · STONK",
-          "value": "-0.000642349828987813373790242279077111430538603577",
+          "label": "Best · USELESS",
+          "value": "13.011292098264336699224756521235129909190382044",
           "money": true
         }
       ],
@@ -96,15 +91,11 @@
       "bars": [
         {
           "label": "Raydium",
-          "value": 90.22083728081957
+          "value": 61.52568993443865
         },
         {
           "label": "Meteora",
-          "value": 9.20864684800418
-        },
-        {
-          "label": "PumpSwap",
-          "value": 0.570515871176254
+          "value": 38.47431006556135
         }
       ],
       "tone": "mint"
@@ -122,9 +113,9 @@
         0,
         0,
         0,
+        0,
         1,
-        1,
-        13,
+        27,
         0,
         0,
         0,
@@ -145,7 +136,7 @@
       "highlights": [
         {
           "label": "Midnight to 6 a.m.",
-          "value": "6.666666666666667",
+          "value": "0",
           "percent": true
         },
         {
@@ -166,19 +157,20 @@
       "title": "Sample trading archetype.",
       "value": "The Steady Trencher",
       "unit": "text",
+      "portrait": "trencher",
       "description": "Consistency is a flex.",
       "highlights": [
         {
           "label": "Counted swaps",
-          "value": "15"
+          "value": "28"
         },
         {
           "label": "Tokens tried",
-          "value": "11"
+          "value": "2"
         },
         {
           "label": "Late-night trades",
-          "value": "6.666666666666667",
+          "value": "0",
           "percent": true
         }
       ],
@@ -188,17 +180,18 @@
       "id": "summary",
       "label": "Recorded sample",
       "title": "The sample recap.",
-      "value": "0.0020867055857605223265896308135496346595134506453",
+      "value": "13.011292098264336699224756521235129909190382044",
       "unit": "usd",
+      "portrait": "trencher",
       "description": "Matched realized PnL before network fees.",
       "highlights": [
         {
           "label": "Tokens tried",
-          "value": "11"
+          "value": "2"
         },
         {
           "label": "Counted swaps",
-          "value": "15"
+          "value": "28"
         },
         {
           "label": "Archetype",
@@ -210,8 +203,7 @@
   ],
   "notes": [
     "Recorded from 12 public GeckoTerminal Solana pool feeds. Wallet addresses and transaction identifiers were removed.",
-    "Less than 70% of sell volume has a matching cost basis in the available trades. Unmatched proceeds are omitted from PnL.",
-    "5 open token positions could not be fully priced or verified.",
+    "2 open token positions could not be fully priced or verified.",
     "The sample covers recent trades in selected pools. It represents a subset of one anonymized wallet’s activity.",
     "The archetype reflects the available sample only."
   ],
@@ -223,7 +215,7 @@
     "tokens": null
   },
   "slug": "sample",
-  "version": "305d15b95c7b",
+  "version": "32d5613cba28",
   "calls": [
     {
       "endpoint": "GeckoTerminal /api/v2/networks/solana/pools/{address}/trades",
