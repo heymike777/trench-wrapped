@@ -34,9 +34,11 @@ return 0
 
 let localRequests: number[] = [];
 async function acquire(signal: AbortSignal) {
+	// Hosted reviews without Redis are limited to two concurrent jobs.
+	const ceiling = process.env.VERCEL && !redis ? 140 : 400;
 	const rpm = Math.max(
 		1,
-		Math.min(400, Math.floor(Number(process.env.CG_RPM_LIMIT) || 400)),
+		Math.min(ceiling, Math.floor(Number(process.env.CG_RPM_LIMIT) || ceiling)),
 	);
 	while (!signal.aborted) {
 		const now = Date.now();

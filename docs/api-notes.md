@@ -33,3 +33,7 @@ Pending observations include the earliest available Solana wallet history, exact
 For pool OHLCV fallback, the request explicitly selects the traded token address. Pool defaults can return the base-token series even if the wallet traded the quote token.
 
 Solana Name Service resolves a separate input identifier. The current SNS Kit release reports legacy .sol names as unsupported. The isolated legacy adapter attempts those names through the same configured mainnet RPC, while current .sns names use SNS Kit.
+
+## Live contract probe
+
+The Long Tail credential returned HTTP 200 on `/key`. CoinGecko reported a 500-request-per-minute limit and 500,000 monthly credits. On the sampled Solana wallet, the trades endpoint accepted 29- and 30-day windows and rejected 31-day and one-sided windows. Pagination returned distinct trade rows. Many rows shared a transaction signature, which confirms why recap counts use eligible trade rows and disclose pool routing. Wallet PnL and paginated balances were also available. A successful empty time window alone cannot establish the start of CoinGecko’s history coverage.

@@ -1,3 +1,4 @@
+import { blobStorageEnabled, readBlob, writeBlob } from "./blob-storage";
 import { redis } from "./redis";
 
 export type Baseline = {
@@ -6,10 +7,20 @@ export type Baseline = {
 	tokens: number[];
 	pools: number;
 };
-export const baselineKey = "solwrap:baseline:current";
+const baselineKey = "solwrap:baseline:current";
 
 export async function loadBaseline(): Promise<Baseline | null> {
-	return redis ? redis.get<Baseline>(baselineKey) : null;
+	if (redis) return redis.get<Baseline>(baselineKey);
+	return blobStorageEnabled
+		? ((await readBlob<Baseline>("baseline"))?.value ?? null)
+		: null;
+}
+
+export async function saveBaseline(baseline: Baseline) {
+	if (redis) await redis.set(baselineKey, baseline);
+	else if (blobStorageEnabled)
+		await writeBlob("baseline", baseline, { overwrite: true });
+	else throw new Error("Shared baseline storage is unavailable.");
 }
 
 export function histogram(values: number[], cuts: number[]) {

@@ -48,7 +48,7 @@ pnpm test:e2e
 | Solana pools, pool trades, and wallet PnL | Sample for lifetime percentile and public Insights charts |
 | Solana DEX list, categories, and key status | Venue labels, contract probe, and protected usage reporting |
 
-SolWrap parses inputs with Zod, accounts in decimals and keeps USD amounts as strings. Each upstream attempt consumes time in a shared 400-request-per-minute rolling limiter and adds to the attempt counter. A review has a 220-attempt limit on trade ingestion and a 90-second overall budget. Recent trade-page caches can last up to 10 minutes and historical pages up to 24 hours. An API request typically consumes one CoinGecko credit. Compare observed usage with the protected usage endpoint and CoinGecko’s dashboard. [Endpoint notes](docs/api-notes.md)
+SolWrap parses inputs with Zod, accounts in decimals and keeps USD amounts as strings. With Redis, upstream attempts share a 400-request-per-minute rolling limiter and an attempt counter. On Vercel Blob, the app admits two concurrent reviews and caps each worker at 140 upstream requests per minute. A review has a 220-attempt limit on trade ingestion and a 90-second overall budget. With Redis, recent trade-page caches can last up to 10 minutes and historical pages up to 24 hours. An API request typically consumes one CoinGecko credit. Compare observed usage with the protected usage endpoint and CoinGecko’s dashboard. [Endpoint notes](docs/api-notes.md)
 
 ## How Solana is used
 
@@ -61,22 +61,22 @@ flowchart LR
   Browser -->|POST wallet address| Job[Next.js background job]
   Job -->|Paginated requests| API[CoinGecko API]
   API --> Ledger[Decimal ledger and metrics]
-  Ledger --> Store[Redis state and derived recap]
+  Ledger --> Store[Private Blob or Redis for jobs and recaps]
   Browser -->|Poll opaque slug| Store
   Store --> Cards[Server-rendered share PNGs]
   Sampler[Scheduled wallet sampler] --> API
   Sampler --> Store
 ```
 
-Deploy the repository’s `main` branch to Vercel with Node.js 22 or later. Set `COINGECKO_API_KEY` and connect an Upstash Redis store with the two `UPSTASH_REDIS_REST_*` environment variables for live reviews. Set `NEXT_PUBLIC_APP_URL` to the canonical production origin if overriding the Vercel system URL. Local runs can keep derived jobs in the ignored `.solwrap/` directory. Production requires shared Redis for live wallet reviews.
+Deploy the repository’s `main` branch to Vercel with Node.js 22 or later. Set the server-only `COINGECKO_API_KEY` and connect a private Vercel Blob store. The connection supplies `BLOB_READ_WRITE_TOKEN`. An Upstash Redis store configured with the two `UPSTASH_REDIS_REST_*` variables also works and takes precedence. Set `NEXT_PUBLIC_APP_URL` to the canonical production origin if overriding the Vercel system URL. Local runs can keep derived jobs in the ignored `.solwrap/` directory. Production uses shared storage for live reviews. The Hobby deployment admits up to eight reviews per client per hour and 170 reviews across the project per UTC month to stay within the Blob operation allowance.
 
-To collect the first Insights snapshot, run `pnpm baseline 3000` with the same Redis credentials and Analyst key. The optional GitHub workflow samples weekly when `SOLWRAP_SAMPLE_ENABLED` is set and its three secrets are configured. Insights opens at 1,000 usable wallet records.
+To collect the first Insights snapshot, run `pnpm baseline 3000` with the deployment’s shared storage credentials and Analyst key. The optional GitHub workflow supports the Redis configuration. Insights opens at 1,000 usable wallet records.
 
 ## Method and privacy
 
 Open [Methodology](https://trench-wrapped-kappa.vercel.app/methodology) for formulas, eligibility, and limitations. The coverage drawer shows the request types, completion status, and important gaps. Recent or incompletely indexed transactions may affect results. Unmatched sells are omitted from realized PnL, current balances can be unpriced, and network fees are excluded. SolWrap is for informational use.
 
-Wraps use opaque, unlisted URLs and abbreviated wallet labels. Streamer mode uses separate, redacted share links. A deletion key is stored in the browser that created the wrap. Redis stores derived recaps and short-lived provider caches. The public demo is separately attributed to GeckoTerminal.
+Wraps use opaque, unlisted URLs and abbreviated wallet labels. Streamer mode uses separate, redacted share links. A deletion key is stored in the browser that created the wrap. The private Blob store keeps completed recaps for about 60 days and allows earlier deletion. Redis keeps derived recaps and short-lived provider caches when configured. The public demo is separately attributed to GeckoTerminal.
 
 [API notes](docs/api-notes.md) · [Accounting definitions](docs/methodology.md) · [Release checklist and demo outline](docs/release.md) · [MIT license](LICENSE)
 

@@ -1,13 +1,16 @@
 import { createClient } from "../lib/cg/client";
 import { endpoints } from "../lib/cg/endpoints";
-import { baselineKey, type Baseline } from "../lib/insights";
+import { loadBaseline, saveBaseline, type Baseline } from "../lib/insights";
 import { inBatches } from "../lib/live";
 import { redis } from "../lib/redis";
+import { blobStorageEnabled } from "../lib/blob-storage";
 import { isAddress } from "../lib/wallet";
 
 async function main() {
-	if (!redis || !process.env.COINGECKO_API_KEY)
-		throw new Error("The monthly key and Redis credentials are required.");
+	if ((!redis && !blobStorageEnabled) || !process.env.COINGECKO_API_KEY)
+		throw new Error(
+			"A CoinGecko key and shared storage credentials are required.",
+		);
 	const target = Math.min(
 		5000,
 		Math.max(1000, Number(process.argv[2]) || 3000),
@@ -68,7 +71,7 @@ async function main() {
 		if (++selected % 100 === 0)
 			console.error(`${selected} usable wallet summaries`);
 	});
-	const previous = await redis.get<Baseline>(baselineKey);
+	const previous = await loadBaseline();
 	if (
 		captured.realized.length < 1000 &&
 		(previous?.realized.length ?? 0) > captured.realized.length
@@ -76,7 +79,7 @@ async function main() {
 		console.log("Kept the larger prior sample.");
 		return;
 	}
-	await redis.set(baselineKey, captured);
+	await saveBaseline(captured);
 	console.log(
 		JSON.stringify({
 			asOf: captured.asOf,

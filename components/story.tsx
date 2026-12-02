@@ -63,7 +63,7 @@ export function PendingStory({ slug, first }: { slug: string; first: Job }) {
 			} catch {
 				if (active) setState({ ...state });
 			}
-		}, 1400);
+		}, 2000);
 		return () => {
 			active = false;
 			clearTimeout(timer);

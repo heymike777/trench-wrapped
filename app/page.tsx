@@ -7,7 +7,7 @@ import {
 import Image from "next/image";
 import { Header, Footer } from "@/components/brand";
 import { WalletForm } from "@/components/wallet-form";
-import { redis } from "@/lib/redis";
+import { liveWalletsEnabled } from "@/lib/live-config";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +32,7 @@ export default function Home() {
 							Every swap tells a story. Rewind your trades, see what you
 							actually made, and find out what kind of trader you were.
 						</p>
-						<WalletForm
-							liveConfigured={Boolean(
-								process.env.COINGECKO_API_KEY?.trim() &&
-									(!process.env.VERCEL || redis),
-							)}
-						/>
+						<WalletForm liveConfigured={liveWalletsEnabled} />
 					</div>
 					<div className="hero-art" aria-hidden="true">
 						<Image

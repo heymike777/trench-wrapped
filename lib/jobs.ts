@@ -1,6 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import {
+	blobStorageEnabled,
+	deleteBlobs,
+	readBlob,
+	writeBlob,
+} from "./blob-storage";
 import { redis } from "./redis";
 import type { Job } from "./types";
 
@@ -16,6 +22,7 @@ const key = (slug: string) => `solwrap:wrap:${slug}`;
 const valid = (slug: string) => /^[\w-]{22}$/.test(slug);
 const hash = (value: string) =>
 	createHash("sha256").update(value).digest("hex");
+const blobKey = (slug: string) => `wraps/${slug}`;
 const stateFile = (slug: string) => join(root, `${slug}.json`);
 
 const persistIfPresent = `
@@ -35,15 +42,22 @@ async function save(slug: string, record: Record, update = false) {
 		else await redis.set(key(slug), record, { ex: ttl });
 		return;
 	}
+	if (blobStorageEnabled) {
+		const ttlDays = record.state.status === "done" ? 60 : 1;
+		await writeBlob(blobKey(slug), record, { overwrite: update, ttlDays });
+		return;
+	}
 	await mkdir(root, { recursive: true, mode: 0o700 });
 	const temporary = `${stateFile(slug)}.${randomBytes(5).toString("hex")}`;
 	await writeFile(temporary, JSON.stringify(record), { mode: 0o600 });
 	await rename(temporary, stateFile(slug));
 }
 
-export async function getRecord(slug: string): Promise<Record | null> {
+async function getRecord(slug: string): Promise<Record | null> {
 	if (!valid(slug)) return null;
 	if (redis) return redis.get<Record>(key(slug));
+	if (blobStorageEnabled)
+		return (await readBlob<Record>(blobKey(slug)))?.value ?? null;
 	try {
 		return JSON.parse(await readFile(stateFile(slug), "utf8")) as Record;
 	} catch (error) {
@@ -86,18 +100,25 @@ export async function createJob() {
 	let rev = 0;
 	let teaser: number | undefined;
 	let terminal = false;
+	let blobProgressWritten = false;
 	function set(state: Job) {
 		if (terminal) return chain;
-		terminal = state.status !== "loading";
 		chain = chain
 			.catch(() => {})
 			.then(async () => {
+				if (terminal) return;
 				if (state.status === "done") {
 					if (redis) await redis.set(key(percentSlug), slug, { ex: ttl });
+					else if (blobStorageEnabled)
+						await writeBlob(blobKey(percentSlug), slug, {
+							overwrite: true,
+							ttlDays: 60,
+						});
 					else await writeFile(stateFile(percentSlug), slug, { mode: 0o600 });
 					state.wrap.percentSlug = percentSlug;
 				}
 				await save(slug, { ...record, state }, true);
+				terminal = state.status !== "loading";
 			});
 		return chain;
 	}
@@ -107,6 +128,17 @@ export async function createJob() {
 		set,
 		update(progress: string, tokens?: number) {
 			teaser = tokens ?? teaser;
+			if (!redis && blobStorageEnabled) {
+				if (blobProgressWritten || Date.now() - record.started < 4500)
+					return Promise.resolve();
+				blobProgressWritten = true;
+				return set({
+					status: "loading",
+					progress,
+					revision: ++rev,
+					teaser,
+				}).catch(() => {});
+			}
 			return set({ status: "loading", progress, revision: ++rev, teaser });
 		},
 	};
@@ -125,6 +157,11 @@ export async function deleteJob(slug: string, candidate: string) {
 			key(slug),
 			...(record.percentSlug ? [key(record.percentSlug)] : []),
 		);
+	else if (blobStorageEnabled)
+		await deleteBlobs([
+			blobKey(slug),
+			...(record.percentSlug ? [blobKey(record.percentSlug)] : []),
+		]);
 	else {
 		const { rm } = await import("node:fs/promises");
 		await rm(stateFile(slug), { force: true });
@@ -134,30 +171,11 @@ export async function deleteJob(slug: string, candidate: string) {
 	return true;
 }
 
-const rateScript = `
-local n=redis.call('INCR',KEYS[1])
-if n==1 then redis.call('EXPIRE',KEYS[1],3600) end
-return n
-`;
-
-export async function allowWrap(request: Request) {
-	if (!redis) return true;
-	const ip =
-		request.headers
-			.get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-forwarded-for")
-			?.split(",")[0]
-			?.trim() ?? "unknown";
-	const count = await redis.eval<string[], number>(
-		rateScript,
-		[`solwrap:jobs:${hash(ip).slice(0, 32)}`],
-		[],
-	);
-	return count <= 8;
-}
-
 export async function resolvePercentSlug(slug: string) {
 	if (!/^pct-[\w-]{22}$/.test(slug)) return null;
 	if (redis) return redis.get<string>(key(slug));
+	if (blobStorageEnabled)
+		return (await readBlob<string>(blobKey(slug)))?.value ?? null;
 	try {
 		return await readFile(stateFile(slug), "utf8");
 	} catch (error) {
