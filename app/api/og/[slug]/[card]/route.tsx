@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { hasPortrait } from "@/lib/archetype-art";
 import { compare } from "@/lib/battle";
 import { display, displayHighlight } from "@/lib/presentation";
@@ -96,7 +97,7 @@ export async function GET(
 			: url.origin);
 	const previewHost = new URL(namedOrigin).host;
 
-	return new ImageResponse(
+	const rendered = new ImageResponse(
 		<div
 			style={{
 				display: "flex",
@@ -264,13 +265,20 @@ export async function GET(
 				</div>
 			</div>
 		</div>,
-		{
-			width,
-			height,
-			headers: {
-				"Cache-Control": "public, max-age=60",
-				"X-Robots-Tag": "noindex, nofollow",
-			},
-		},
+		{ width, height },
 	);
+	const png = Buffer.from(await rendered.arrayBuffer());
+	const compact =
+		png.byteLength > 600_000
+			? await sharp(png)
+					.png({ palette: true, colours: 160, dither: 0.35 })
+					.toBuffer()
+			: png;
+	return new Response(new Uint8Array(compact), {
+		headers: {
+			"Content-Type": "image/png",
+			"Cache-Control": "public, max-age=60",
+			"X-Robots-Tag": "noindex, nofollow",
+		},
+	});
 }

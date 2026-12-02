@@ -39,11 +39,13 @@ test("mobile landing, wallet validation, recorded story and downloadable cards",
 	for (const [url, width, height] of [
 		[download, 1080, 1920],
 		["/api/og/sample/summary.png?size=og", 1200, 630],
+		["/api/og/sample/summary.png?size=story", 1080, 1920],
 	] as const) {
 		const response = await request.get(url);
 		expect(response.status()).toBe(200);
 		expect(response.headers()["content-type"]).toMatch(/image\/png/);
 		const body = await response.body();
+		expect(body.byteLength).toBeLessThanOrEqual(600_000);
 		expect(body.readUInt32BE(16)).toBe(width);
 		expect(body.readUInt32BE(20)).toBe(height);
 	}
