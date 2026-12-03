@@ -2,7 +2,7 @@
 
 **Your 2026 on Solana, wrapped.** SolWrap turns a Solana wallet’s trades, token prices, and liquidity into a year-end story, share cards, and wallet comparisons. Built during the December 2026 Long Tail hackathon for the Analytics, Data & Media track.
 
-[Live app](https://trench-wrapped-kappa.vercel.app) · [Recorded demo](https://trench-wrapped-kappa.vercel.app/demo) · [Data by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solwrap&utm_medium=referral) · [Hackathon](https://superteam.fun/earn/hackathon/long-tail)
+[Live app](https://trench-wrapped-kappa.vercel.app) · [Data by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solwrap&utm_medium=referral) · [Hackathon](https://superteam.fun/earn/hackathon/long-tail)
 
 ## Preview
 
@@ -21,7 +21,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open [the local demo](http://localhost:3000/demo) to see a story without an API key. Both recorded samples use real aggregate results from recent public Solana pool trades on GeckoTerminal. The UI shows the recorded date and source. The samples cover selected pool feeds and include neither raw rows nor the originating wallet addresses.
+During development, open [`/w/sample`](http://localhost:3000/w/sample) to test a story without an API key. Both recorded samples use real aggregate results from recent public Solana pool trades on GeckoTerminal. The UI shows the recorded date and source. The samples cover selected pool feeds and include neither raw rows nor the originating wallet addresses.
 
 Add the CoinGecko Analyst key to `.env.local` for wallet reviews. Keep that key server-side. Run the contract probe against an active wallet with known early-2026 activity before relying on year coverage.
 
@@ -76,7 +76,7 @@ To collect the first Insights snapshot, run `pnpm baseline 3000` with the deploy
 
 Open [Methodology](https://trench-wrapped-kappa.vercel.app/methodology) for formulas, eligibility, and limitations. The coverage drawer shows the request types, completion status, and important gaps. Recent or incompletely indexed transactions may affect results. Unmatched sells are omitted from realized PnL, current balances can be unpriced, and network fees are excluded. SolWrap is for informational use.
 
-Wraps use opaque, unlisted URLs and abbreviated wallet labels. Streamer mode uses separate, redacted share links. A deletion key is stored in the browser that created the wrap. The private Blob store keeps completed recaps for about 60 days and allows earlier deletion. Redis keeps derived recaps and short-lived provider caches when configured. The public demo is separately attributed to GeckoTerminal.
+Wraps use opaque, unlisted URLs and abbreviated wallet labels. Streamer mode uses separate, redacted share links. A deletion key is stored in the browser that created the wrap. The private Blob store keeps completed recaps for about 60 days and allows earlier deletion. Redis keeps derived recaps and short-lived provider caches when configured.
 
 [API notes](docs/api-notes.md) · [Accounting definitions](docs/methodology.md) · [Release checklist and demo outline](docs/release.md) · [MIT license](LICENSE)
 

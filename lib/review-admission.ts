@@ -97,7 +97,7 @@ export async function reserveReview(request: Request): Promise<Permit> {
 			);
 			return limited(
 				Math.ceil((nextMonth - now) / 1000),
-				"This month’s live review capacity has been reached. The recorded demo is still available.",
+				"This month’s live review capacity has been reached. Try again next month (UTC).",
 			);
 		}
 		const window = windows[fingerprint] ?? { count: 0, until: now + hour };

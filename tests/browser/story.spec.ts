@@ -22,7 +22,14 @@ test("mobile landing, wallet validation, recorded story and downloadable cards",
 	await wallet.fill("invalid");
 	await wallet.press("Enter");
 	await expect(page.locator("#wallet-error")).toContainText("valid Solana");
-	await page.getByRole("link", { name: "Try a sample" }).click();
+	await expect(
+		page.getByRole("link", {
+			name: /view sample|try a sample/i,
+			includeHidden: true,
+		}),
+	).toHaveCount(0);
+	expect((await request.get("/demo")).status()).toBe(404);
+	await page.goto("/w/sample");
 	await expect(
 		page.getByRole("heading", { name: "A wallet in the trenches." }),
 	).toBeVisible();
@@ -164,7 +171,7 @@ test("installed app can reopen the most recent redacted story offline", async ({
 	page,
 	context,
 }) => {
-	await page.goto("/demo");
+	await page.goto("/w/sample");
 	await expect(
 		page.getByRole("heading", { name: "A wallet in the trenches." }),
 	).toBeVisible();
@@ -174,7 +181,7 @@ test("installed app can reopen the most recent redacted story offline", async ({
 	await page.reload();
 	await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 	await context.setOffline(true);
-	await page.goto("/demo");
+	await page.goto("/w/sample");
 	await expect(page.getByText("Last viewed story")).toBeVisible();
 	await page.getByRole("button", { name: "Next" }).click();
 	await expect(

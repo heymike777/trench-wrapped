@@ -71,6 +71,14 @@ export function PendingStory({ slug, first }: { slug: string; first: Job }) {
 		};
 	}, [slug, state]);
 	if (state.status === "done") return <Story wrap={state.wrap} />;
+	// Older jobs may store a suggestion to open the removed demo.
+	const statusMessage =
+		state.status === "error"
+			? state.message.replace(
+					/ (?:Try the recorded sample\.|Try again or open the recorded sample\.)$/,
+					"",
+				)
+			: state.progress;
 	return (
 		<main className="story-shell">
 			<div className="story-top">
@@ -88,9 +96,7 @@ export function PendingStory({ slug, first }: { slug: string; first: Job }) {
 						? "We couldn’t load your story."
 						: "Reading your year."}
 				</h1>
-				<p role="status">
-					{state.status === "error" ? state.message : state.progress}
-				</p>
+				<p role="status">{statusMessage}</p>
 				{state.status === "loading" && state.teaser !== undefined && (
 					<p>
 						CoinGecko has tracked {state.teaser} tokens for this wallet over its
@@ -102,8 +108,8 @@ export function PendingStory({ slug, first }: { slug: string; first: Job }) {
 						<div />
 					</div>
 				) : (
-					<Link className="primary-button" href="/demo">
-						View the recorded sample <ArrowRight size={16} aria-hidden />
+					<Link className="primary-button" href="/">
+						Back to wallet entry <ArrowRight size={16} aria-hidden />
 					</Link>
 				)}
 				<Attribution />
@@ -399,17 +405,6 @@ export function Story({
 					</button>
 				</div>
 			</div>
-			{wrap.sample && (
-				<nav className="demo-nav" aria-label="Recorded samples">
-					<span>{wrap.sample}</span>
-					<Link href={wrap.slug === "sample" ? "/demo?sample=heavy" : "/demo"}>
-						{wrap.slug === "sample"
-							? "High-activity sample"
-							: "Original sample"}{" "}
-						<ArrowUpRight size={14} aria-hidden />
-					</Link>
-				</nav>
-			)}
 			<nav className="story-progress" aria-label="Story slides">
 				{wrap.slides.map((entry, index) => (
 					<button

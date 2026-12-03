@@ -30,7 +30,7 @@ export default async function Challenge({
 					{archetype ? ` · ${archetype}` : ""} invited you to compare your 2026
 					trading stats.
 				</p>
-				<WalletForm challenge={slug} allowSample={false} />
+				<WalletForm challenge={slug} />
 				<Attribution source={wrap.source} />
 			</main>
 		</>

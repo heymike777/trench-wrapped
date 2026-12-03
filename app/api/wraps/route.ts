@@ -16,10 +16,7 @@ const input = z.object({
 
 function unavailable() {
 	return Response.json(
-		{
-			error:
-				"Live wallet reviews are unavailable right now. You can still open the recorded sample.",
-		},
+		{ error: "Live wallet reviews are unavailable right now. Try again later." },
 		{ status: 503 },
 	);
 }
@@ -74,8 +71,8 @@ export async function POST(request: Request) {
 				await job.set({
 					status: "error",
 					message: restricted
-						? "The data provider didn’t authorize this wallet lookup. Try the recorded sample."
-						: "The wallet review couldn’t be completed. Try again or open the recorded sample.",
+						? "The data provider didn’t authorize this wallet lookup."
+						: "The wallet review couldn’t be completed. Try again.",
 				});
 			} finally {
 				await release();

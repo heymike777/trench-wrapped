@@ -23,9 +23,6 @@ export function Header() {
 			<nav aria-label="Main navigation">
 				<Link href="/insights">Insights</Link>
 				<Link href="/methodology">Methodology</Link>
-				<Link href="/demo" className="nav-sample">
-					View sample <ArrowUpRight size={14} aria-hidden />
-				</Link>
 			</nav>
 		</header>
 	);

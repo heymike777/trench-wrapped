@@ -96,12 +96,6 @@ button:disabled {
 .text-button:hover {
 	color: var(--lime);
 }
-.site-header .nav-sample {
-	color: var(--white);
-	padding-inline: 14px;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-}
 .landing {
 	padding-top: clamp(38px, 5vw, 72px);
 }
@@ -496,9 +490,6 @@ button:disabled {
 		gap: 15px;
 		font-size: 11px;
 	}
-	.site-header .nav-sample {
-		display: none;
-	}
 	.landing {
 		padding-top: 32px;
 	}
@@ -569,23 +560,6 @@ button:disabled {
 }
 .icon-button:hover {
 	border-color: var(--violet);
-}
-.demo-nav {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 4px 12px;
-	color: var(--muted);
-	font-size: 11px;
-	margin-top: 8px;
-}
-.demo-nav a {
-	display: flex;
-	align-items: center;
-	gap: 5px;
-	min-height: 40px;
-	color: var(--lime);
 }
 .story-progress {
 	display: flex;

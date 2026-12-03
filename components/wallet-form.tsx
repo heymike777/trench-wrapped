@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Wallet } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isAddress } from "@/lib/wallet";
@@ -17,11 +16,9 @@ type WalletChoice = { name: string; connect: ConnectFeature["connect"] };
 
 export function WalletForm({
 	challenge,
-	allowSample = true,
 	liveConfigured = true,
 }: {
 	challenge?: string;
-	allowSample?: boolean;
 	liveConfigured?: boolean;
 }) {
 	const [address, setAddress] = useState("");
@@ -208,8 +205,7 @@ export function WalletForm({
 				)}
 				{!liveConfigured && !error && (
 					<p className="form-message status-message" id="wallet-status">
-						Live wallet reviews are unavailable on this instance. The recorded
-						sample is ready to view.
+						Live wallet reviews are unavailable right now.
 					</p>
 				)}
 			</form>
@@ -222,11 +218,6 @@ export function WalletForm({
 				>
 					<Wallet size={16} aria-hidden /> Connect wallet
 				</button>
-				{allowSample && (
-					<Link href="/demo">
-						Try a sample <ArrowUpRight size={15} aria-hidden />
-					</Link>
-				)}
 			</div>
 			<dialog
 				ref={dialog}
