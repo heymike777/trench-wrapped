@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BattleChallenge } from "@/components/battle-challenge";
 import { Attribution, Header } from "@/components/brand";
 import { battleParticipant, battleValue, compare } from "@/lib/battle";
 import { getWrap } from "@/lib/wraps";
@@ -60,6 +61,16 @@ export default async function Battle({ params }: Context) {
 	const [first, second] = await Promise.all([getWrap(a), getWrap(b)]);
 	if (!first || !second) notFound();
 	const result = compare(first, second);
+	const targets = Array.from(
+		new Map(
+			[first, second]
+				.filter((wrap) => !wrap.sample)
+				.map((wrap) => {
+					const path = `/c/${encodeURIComponent(wrap.percentSlug ?? wrap.slug)}`;
+					return [path, { label: wrap.label, path }] as const;
+				}),
+		).values(),
+	);
 	return (
 		<>
 			<Header />
@@ -161,8 +172,11 @@ export default async function Battle({ params }: Context) {
 						)}
 					</div>
 					<div className="share-actions">
+						{targets.length > 0 && <BattleChallenge targets={targets} />}
 						<a
-							className="primary-button"
+							className={
+								targets.length > 0 ? "secondary-button" : "primary-button"
+							}
 							href={battleImage(a, b)}
 							download="solwrap-battle.png"
 						>

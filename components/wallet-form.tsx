@@ -247,7 +247,11 @@ export function WalletForm({
 					type="submit"
 					disabled={!ready || busy}
 				>
-					{busy ? "Starting your wrap…" : "Reveal my wrap"}{" "}
+					{busy
+						? "Starting your wrap…"
+						: challenge
+							? "Start the battle"
+							: "Reveal my wrap"}{" "}
 					<ArrowRight size={20} aria-hidden />
 				</button>
 				{error && (

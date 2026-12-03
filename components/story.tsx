@@ -220,9 +220,11 @@ export function Story({
 			/^(?:(?:pct-)?[\w-]{22}|sample(?:-heavy)?)$/.test(target) &&
 			target !== wrap.slug &&
 			!wrap.sample
-		)
-			router.replace(`/vs/${target}/${wrap.slug}`);
-	}, [router, wrap.slug, wrap.sample]);
+		) {
+			const participant = target.startsWith("pct-") ? (wrap.percentSlug ?? wrap.slug) : wrap.slug;
+			router.replace(`/vs/${target}/${participant}`);
+		}
+	}, [router, wrap.slug, wrap.sample, wrap.percentSlug]);
 
 	const step = useCallback(
 		(by: number) => {
