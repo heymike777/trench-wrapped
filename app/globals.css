@@ -829,16 +829,12 @@ button:disabled {
 }
 @media (min-width: 680px) {
 	.calendar-year {
-		display: flex;
-		gap: 4px;
+		grid-template-columns: 28px repeat(var(--calendar-week-count), minmax(0, 1fr));
+		gap: 2px;
 	}
-	.calendar-half {
-		flex-basis: 31px;
-		min-width: 0;
-	}
-	.calendar-half + .calendar-half {
-		flex-basis: 0;
-		grid-template-columns: minmax(0, 1fr);
+	.calendar-half,
+	.calendar-weeks {
+		display: contents;
 	}
 	.calendar-half + .calendar-half .calendar-weekdays {
 		display: none;

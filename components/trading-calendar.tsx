@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { type CSSProperties, useId, useMemo, useState } from "react";
 import {
 	calendarDayLabel,
 	calendarWeekdays,
@@ -31,13 +31,13 @@ export function TradingCalendar({
 			className="trading-calendar"
 			aria-label={`${data.year} trading calendar`}
 		>
-			<div className="calendar-year" aria-hidden="true">
+			<div
+				className="calendar-year"
+				aria-hidden="true"
+				style={{ "--calendar-week-count": chart.weeks.length } as CSSProperties}
+			>
 				{chart.halves.map((weeks) => (
-					<div
-						className="calendar-half"
-						key={weeks[0].index}
-						style={{ flexGrow: weeks.length }}
-					>
+					<div className="calendar-half" key={weeks[0].index}>
 						<div className="calendar-weekdays">
 							{calendarWeekdays.map((weekday) => (
 								<span key={weekday}>{weekday}</span>
