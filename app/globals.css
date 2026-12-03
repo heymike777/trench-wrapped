@@ -688,6 +688,27 @@ button:disabled {
 .story-main {
 	min-width: 0;
 }
+.story-portrait {
+	align-self: center;
+	width: min(56%, 192px);
+	height: auto;
+	pointer-events: none;
+}
+@media (min-width: 680px) {
+	.story-card[data-illustrated="true"] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 37%);
+		grid-template-rows: auto 1fr auto;
+		column-gap: clamp(24px, 3vw, 32px);
+		align-items: center;
+	}
+	.story-card[data-illustrated="true"] > :is(.story-meta, .story-credit) {
+		grid-column: 1 / -1;
+	}
+	.story-portrait {
+		width: 100%;
+	}
+}
 .story-main h1,
 .loading-card h1 {
 	font: 700 clamp(38px, 7vw, 70px) / 0.95 var(--display);
@@ -913,7 +934,8 @@ button:disabled {
 	.progress-button.current .fill-progress {
 		animation: fill-progress 6.5s linear;
 	}
-	.story-main {
+	.story-main,
+	.story-portrait {
 		animation: reveal 0.3s ease-out both;
 	}
 	.loading-track div {
@@ -962,36 +984,5 @@ button:disabled {
 	.battle-panel th,
 	.battle-panel td {
 		padding-inline: 5px;
-	}
-}
-
-.story-portrait {
-	position: absolute;
-	width: min(52%, 365px);
-	height: auto;
-	right: 3%;
-	bottom: 11%;
-	opacity: 0.8;
-	pointer-events: none;
-	z-index: -1;
-}
-.story-card[data-illustrated="true"] .story-main {
-	max-width: 65%;
-}
-.story-card[data-illustrated="true"] .story-main p {
-	max-width: 300px;
-}
-@media (max-width: 600px) {
-	.story-card[data-illustrated="true"] .story-main {
-		max-width: 100%;
-	}
-	.story-card[data-illustrated="true"] .story-main .story-portrait {
-		position: relative;
-		width: min(59%, 205px);
-		margin: 0 0 -18% auto;
-		right: -9%;
-		bottom: 0;
-		opacity: 0.72;
-		z-index: -1;
 	}
 }

@@ -73,6 +73,32 @@ test("mobile landing, wallet validation, recorded story and downloadable cards",
 	expect(new URL(share).searchParams.get("mode")).toBe("pct");
 });
 
+test("story portraits stay clear of stats on narrow and wide screens", async ({
+	page,
+}) => {
+	for (const slide of ["summary", "archetype"]) {
+		await page.goto(`/w/sample?s=${slide}`);
+		const card = page.locator("article.story-card");
+		const portrait = card.locator(".story-portrait");
+		await expect(portrait).toBeVisible();
+
+		for (const width of [375, 768, 1280]) {
+			await page.setViewportSize({ width, height: 900 });
+			const art = await portrait.boundingBox();
+			const content = await card.locator(".story-main").boundingBox();
+			const footer = await card.locator(".story-credit").boundingBox();
+			if (!art || !content || !footer) throw new Error("Missing story layout");
+
+			if (width === 375) {
+				expect(art.y).toBeGreaterThan(content.y + content.height);
+			} else {
+				expect(art.x).toBeGreaterThan(content.x + content.width);
+			}
+			expect(art.y + art.height).toBeLessThan(footer.y);
+		}
+	}
+});
+
 test("data surfaces and battle card are attributed and unavailable wraps have a recovery path", async ({
 	page,
 	request,

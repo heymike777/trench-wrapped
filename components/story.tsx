@@ -172,6 +172,7 @@ export function Story({
 	} | null>(null);
 	const router = useRouter();
 	const slide = wrap.slides[active];
+	const portrait = hasPortrait(slide.portrait) ? slide.portrait : undefined;
 	const final = active === wrap.slides.length - 1;
 	const playing = !paused && !holding && !reduced && !final;
 	const count = wrap.slides.length;
@@ -440,7 +441,7 @@ export function Story({
 			<article
 				key={slide.id}
 				className="story-card"
-				data-illustrated={hasPortrait(slide.portrait)}
+				data-illustrated={Boolean(portrait)}
 				data-tone={slide.tone ?? "lime"}
 				onPointerDown={pointerDown}
 				onPointerUp={pointerUp}
@@ -465,16 +466,6 @@ export function Story({
 						</div>
 					)}
 					<p>{slide.description}</p>
-					{hasPortrait(slide.portrait) && (
-						<Image
-							className="story-portrait"
-							src={`/archetypes/${slide.portrait}.png`}
-							alt=""
-							width={400}
-							height={400}
-							sizes="(max-width: 600px) 57vw, 360px"
-						/>
-					)}
 					{slide.trend && !(hideMoney && slide.id === "pnl") && (
 						<Sparkline series={slide.trend} />
 					)}
@@ -507,6 +498,16 @@ export function Story({
 						</dl>
 					) : null}
 				</div>
+				{portrait && (
+					<Image
+						className="story-portrait"
+						src={`/archetypes/${portrait}.png`}
+						alt=""
+						width={400}
+						height={400}
+						sizes="(min-width: 680px) 245px, (min-width: 380px) 192px, 46vw"
+					/>
+				)}
 				<div className="story-credit">
 					<Attribution source={wrap.source} />
 					<span>
