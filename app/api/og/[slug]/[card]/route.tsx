@@ -3,10 +3,11 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { hasPortrait } from "@/lib/archetype-art";
-import { compare } from "@/lib/battle";
+import { battleParticipant, compare } from "@/lib/battle";
 import { display, displayHighlight } from "@/lib/presentation";
-import type { Slide, Source } from "@/lib/types";
+import type { Source } from "@/lib/types";
 import { getWrap } from "@/lib/wraps";
+import { BattleImage } from "./battle-image";
 
 export const runtime = "nodejs";
 const theme = {
@@ -16,6 +17,28 @@ const theme = {
 	violet: "#ad8bff",
 };
 const assets = new Map<string, Promise<string>>();
+let battleFonts:
+	| Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>
+	| undefined;
+
+function loadBattleFonts() {
+	battleFonts ??= Promise.all(
+		(
+			[
+				["Regular", 400],
+				["Bold", 700],
+			] as const
+		).map(async ([style, weight]) => ({
+			name: "Space Grotesk",
+			data: await readFile(
+				join(process.cwd(), "public", "fonts", `SpaceGrotesk-${style}.ttf`),
+			),
+			weight,
+		})),
+	);
+	return battleFonts;
+}
+
 function asset(name: string, type: string) {
 	let promise = assets.get(name);
 	if (!promise) {
@@ -25,6 +48,15 @@ function asset(name: string, type: string) {
 		assets.set(name, promise);
 	}
 	return promise;
+}
+
+const sourceMark = (source: Source) =>
+	asset(source === "coingecko" ? "coingecko.png" : "geckoterminal.png", "png");
+
+function cardPortrait(portrait?: string) {
+	return hasPortrait(portrait)
+		? asset(`card-portraits/${portrait}.png`, "png").catch(() => undefined)
+		: undefined;
 }
 
 export async function GET(
@@ -48,54 +80,56 @@ export async function GET(
 	);
 	const width = story ? 1080 : 1200;
 	const height = story ? 1920 : 630;
-	let slide: Slide | undefined = wrap.slides.find((entry) => entry.id === id);
-	const sources: Source[] = [wrap.source];
-	if (id === "vs") {
-		const target = url.searchParams.get("against");
-		const opponent = target && (await getWrap(target));
-		if (!opponent) return new Response("Opponent not found", { status: 404 });
-		if (opponent.source !== wrap.source) sources.push(opponent.source);
-		const match = compare(wrap, opponent);
-		slide = {
-			id,
-			label: "Wallet vs. wallet",
-			title: match.headline,
-			value: `${match.a}–${match.b}`,
-			unit: "text",
-			description: "Rounds won across comparable metrics.",
-			tone: "violet",
-			highlights: [
-				{ label: "Wallet A", value: wrap.label },
-				{ label: "Wallet B", value: opponent.label },
-			],
-		};
-	}
-	if (!slide) return new Response("Card not found", { status: 404 });
-	const value = display(slide, hideMoney);
-	const accent = theme[slide.tone ?? "lime"];
-	const highlights =
-		slide.highlights?.filter((item) => !hideMoney || !item.money).slice(0, 3) ??
-		[];
-	const portrait = hasPortrait(slide.portrait)
-		? await asset(`card-portraits/${slide.portrait}.png`, "png").catch(
-				() => undefined,
-			)
-		: undefined;
-	const art = portrait ?? (await asset("eclipse-card.jpg", "jpeg"));
-	const marks = await Promise.all(
-		sources.map((source) =>
-			asset(
-				source === "coingecko" ? "coingecko.png" : "geckoterminal.png",
-				"png",
-			),
-		),
-	);
 	const namedOrigin =
 		process.env.NEXT_PUBLIC_APP_URL ||
 		(process.env.VERCEL_PROJECT_PRODUCTION_URL
 			? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
 			: url.origin);
 	const previewHost = new URL(namedOrigin).host;
+
+	if (id === "vs") {
+		const target = url.searchParams.get("against");
+		const opponent = target && (await getWrap(target));
+		if (!opponent) return new Response("Opponent not found", { status: 404 });
+		const left = battleParticipant(wrap);
+		const right = battleParticipant(opponent);
+		const sources = [...new Set([wrap.source, opponent.source])];
+		const [leftArt, rightArt, marks, fonts] = await Promise.all([
+			cardPortrait(left.portrait),
+			cardPortrait(right.portrait),
+			Promise.all(
+				sources.map(async (source) => ({
+					source,
+					src: await sourceMark(source),
+				})),
+			),
+			loadBattleFonts(),
+		]);
+		return pngResponse(
+			new ImageResponse(
+				<BattleImage
+					match={compare(wrap, opponent)}
+					left={{ ...left, art: leftArt }}
+					right={{ ...right, art: rightArt }}
+					marks={marks}
+					host={previewHost}
+					width={width}
+					height={height}
+				/>,
+				{ width, height, fonts },
+			),
+		);
+	}
+	const slide = wrap.slides.find((entry) => entry.id === id);
+	if (!slide) return new Response("Card not found", { status: 404 });
+	const value = display(slide, hideMoney);
+	const accent = theme[slide.tone ?? "lime"];
+	const highlights =
+		slide.highlights?.filter((item) => !hideMoney || !item.money).slice(0, 3) ??
+		[];
+	const portrait = await cardPortrait(slide.portrait);
+	const art = portrait ?? (await asset("eclipse-card.jpg", "jpeg"));
+	const mark = await sourceMark(wrap.source);
 
 	const rendered = new ImageResponse(
 		<div
@@ -235,29 +269,24 @@ export async function GET(
 						flexWrap: "wrap",
 					}}
 				>
-					<div style={{ display: "flex", gap: 20 }}>
-						{sources.map((source, index) => (
-							<div
-								key={source}
-								style={{
-									display: "flex",
-									alignItems: "center",
-									gap: 8,
-									color: "#dbd6e5",
-									fontSize: story ? 22 : 16,
-								}}
-							>
-								<img
-									src={marks[index]}
-									width={story ? 28 : 23}
-									height={story ? 28 : 23}
-									alt=""
-								/>
-								{source === "coingecko"
-									? "Data by CoinGecko API"
-									: "Data by GeckoTerminal"}
-							</div>
-						))}
+					<div
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 8,
+							color: "#dbd6e5",
+							fontSize: story ? 22 : 16,
+						}}
+					>
+						<img
+							src={mark}
+							width={story ? 28 : 23}
+							height={story ? 28 : 23}
+							alt=""
+						/>
+						{wrap.source === "coingecko"
+							? "Data by CoinGecko API"
+							: "Data by GeckoTerminal"}
 					</div>
 					<span style={{ color: "#dbd6e5", fontSize: story ? 22 : 15 }}>
 						{previewHost}
@@ -267,6 +296,10 @@ export async function GET(
 		</div>,
 		{ width, height },
 	);
+	return pngResponse(rendered);
+}
+
+async function pngResponse(rendered: ImageResponse) {
 	const png = Buffer.from(await rendered.arrayBuffer());
 	const compact =
 		png.byteLength > 600_000

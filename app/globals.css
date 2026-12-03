@@ -876,28 +876,172 @@ button:disabled {
 	width: 25%;
 	background: var(--violet);
 }
-.battle-panel table {
+.battle-page {
+	--battle-left: var(--lime);
+	--battle-right: var(--violet);
+	padding-top: clamp(32px, 6vw, 72px);
+}
+.battle-page [data-side="left"] {
+	--battle-side: var(--battle-left);
+}
+.battle-page [data-side="right"] {
+	--battle-side: var(--battle-right);
+}
+.battle-intro {
+	text-align: center;
+}
+.battle-intro h1 {
+	font-size: clamp(30px, 6vw, 64px);
+	line-height: 1;
+	margin: 12px 0 24px;
+	overflow-wrap: anywhere;
+}
+.battle-matchup {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) clamp(70px, 22%, 188px) minmax(0, 1fr);
+	align-items: stretch;
+	padding: clamp(10px, 2.5vw, 24px);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background:
+		radial-gradient(
+			ellipse at 10% 12%,
+			color-mix(in srgb, var(--battle-left) 14%, transparent),
+			transparent 49%
+		),
+		radial-gradient(
+			ellipse at 90% 12%,
+			color-mix(in srgb, var(--battle-right) 19%, transparent),
+			transparent 49%
+		),
+		var(--panel);
+}
+.battle-wallet {
+	display: grid;
+	grid-template-rows: 1fr auto auto;
+	justify-items: center;
+	align-items: end;
+	gap: 4px;
+	min-width: 0;
+	padding: 8px 4px 10px;
+	text-align: center;
+	overflow-wrap: anywhere;
+	border-bottom: 2px solid
+		color-mix(in srgb, var(--battle-side) 28%, transparent);
+}
+.battle-wallet[data-winner="true"] {
+	border-bottom-color: var(--battle-side);
+}
+.battle-portrait {
+	display: block;
+	width: min(100%, 184px);
+	height: auto;
+}
+.battle-wallet strong {
+	grid-row: 2;
+	font: 700 clamp(13px, 2.7vw, 24px) / 1.15 var(--display);
+}
+.battle-wallet[data-winner="true"] strong {
+	color: var(--battle-side);
+}
+.battle-wallet > span {
+	font-size: clamp(10px, 1.7vw, 13px);
+	color: var(--muted);
+}
+.battle-score {
+	align-self: center;
+	text-align: center;
+	color: var(--muted);
+}
+.battle-score strong {
+	display: flex;
+	justify-content: center;
+	gap: clamp(2px, 1vw, 8px);
+	font: 700 clamp(24px, 5vw, 60px) / 1 var(--mono);
+	letter-spacing: -0.07em;
+}
+.battle-score strong [data-side] {
+	color: var(--battle-side);
+}
+.battle-score > span {
+	display: block;
+	margin-top: 8px;
+	font: 600 clamp(9px, 1.6vw, 12px) / 1.2 var(--mono);
+	text-transform: uppercase;
+}
+.battle-rounds {
+	margin-top: 24px;
+}
+.battle-rounds-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+.battle-rounds-header h2 {
+	font-size: clamp(18px, 3vw, 24px);
+	margin: 0;
+}
+.battle-rounds-header span {
+	color: var(--muted);
+	font: 500 11px / 1.4 var(--mono);
+}
+.battle-table {
 	width: 100%;
 	border-collapse: collapse;
 	table-layout: fixed;
-	font-size: 13px;
+	background: var(--panel);
 }
-.battle-panel th,
-.battle-panel td {
-	text-align: left;
-	padding: 13px 10px;
-	border-bottom: 1px solid var(--border);
+.battle-table col:nth-child(2) {
+	width: 36%;
+}
+.battle-table th,
+.battle-table td {
+	text-align: center;
+	padding: 10px 5px;
+	border-block: 1px solid var(--border);
 	overflow-wrap: anywhere;
 }
-.battle-panel td {
-	font-family: var(--mono);
+.battle-table td {
+	font: 500 clamp(13px, 2.6vw, 19px) / 1.2 var(--mono);
 }
-.battle-panel td[data-win="true"] {
-	color: var(--lime);
+.battle-table td[data-win="true"] {
+	color: var(--battle-side);
+	font-weight: 700;
 }
-.battle-panel tbody th {
+.battle-table td[data-win="true"]::before {
+	content: "";
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	vertical-align: 0.18em;
+}
+.battle-table td[data-missing="true"] {
+	color: var(--subtle);
+}
+.battle-table tbody th {
+	font-size: clamp(11px, 2.1vw, 14px);
+	font-weight: 600;
+}
+.battle-table th span {
+	display: block;
 	color: var(--muted);
-	font-weight: 500;
+	font-size: 10px;
+	font-weight: 400;
+}
+.battle-rounds p {
+	margin: 8px 0 0;
+	font-size: 12px;
+}
+.battle-footer {
+	margin-top: 18px;
+}
+.battle-footer .wallet-alternatives {
+	margin-top: 0;
 }
 .insights-grid {
 	display: grid;
@@ -977,12 +1121,5 @@ button:disabled {
 	}
 	.insights-grid {
 		grid-template-columns: minmax(0, 1fr);
-	}
-	.battle-panel {
-		padding: 12px;
-	}
-	.battle-panel th,
-	.battle-panel td {
-		padding-inline: 5px;
 	}
 }

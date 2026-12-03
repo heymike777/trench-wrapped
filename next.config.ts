@@ -8,6 +8,7 @@ const config: NextConfig = {
 			"./public/coingecko.png",
 			"./public/geckoterminal.png",
 			"./public/card-portraits/*.png",
+			"./public/fonts/SpaceGrotesk-*.ttf",
 		],
 	},
 	async headers() {

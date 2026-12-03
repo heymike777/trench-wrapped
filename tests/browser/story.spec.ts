@@ -114,9 +114,29 @@ test("data surfaces and battle card are attributed and unavailable wraps have a 
 		).toBeVisible();
 		await expect(page.locator("main .attribution").first()).toBeVisible();
 	}
-	expect(
-		(await request.get("/api/og/sample/vs.png?against=sample-heavy")).ok(),
-	).toBeTruthy();
+	await expect(page.getByText("0 of 5 scored")).toBeVisible();
+	const rounds = page.getByRole("table", { name: "Round results" });
+	await expect(rounds.getByText("Unscored", { exact: true })).toHaveCount(5);
+	const download = await page
+		.getByRole("link", { name: "Save battle card" })
+		.getAttribute("href");
+	const storyDownload = await page
+		.getByRole("link", { name: "Story PNG" })
+		.getAttribute("href");
+	if (!download || !storyDownload)
+		throw new Error("Missing battle card download URL");
+	for (const [url, width, height] of [
+		[download, 1200, 630],
+		[storyDownload, 1080, 1920],
+	] as const) {
+		const response = await request.get(url);
+		expect(response.ok()).toBeTruthy();
+		expect(response.headers()["content-type"]).toMatch(/image\/png/);
+		const body = await response.body();
+		expect(body.byteLength).toBeLessThanOrEqual(600_000);
+		expect(body.readUInt32BE(16)).toBe(width);
+		expect(body.readUInt32BE(20)).toBe(height);
+	}
 	await page.goto("/w/invalid");
 	await expect(
 		page.getByRole("heading", { name: "This wrap is unavailable." }),
