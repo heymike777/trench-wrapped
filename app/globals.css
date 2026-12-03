@@ -297,7 +297,7 @@ button:disabled {
 }
 .wallet-picker[open] {
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-rows: auto minmax(0, 1fr);
 }
 .wallet-picker::backdrop {
 	background: color-mix(in srgb, var(--ink) 72%, transparent);
@@ -355,7 +355,7 @@ html:has(.wallet-picker[open]) {
 	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 4px 24px 8px;
+	padding: 4px 24px 24px;
 }
 .wallet-options {
 	display: grid;
@@ -382,19 +382,15 @@ button.wallet-option:hover {
 	background: color-mix(in srgb, var(--lime) 7%, var(--panel));
 }
 .wallet-option-icon {
-	position: relative;
 	display: grid;
 	place-items: center;
 	width: 34px;
 	height: 34px;
 	border-radius: 9px;
 	overflow: hidden;
-	background: var(--panel);
 	color: var(--violet);
 }
 .wallet-option-icon img {
-	position: absolute;
-	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
@@ -430,37 +426,13 @@ button.wallet-option:hover {
 .wallet-picker-empty strong {
 	font: 650 16px / 1.25 var(--display);
 }
-.wallet-picker-footer {
-	padding: 12px 24px 20px;
-}
-.wallet-picker-manual {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	width: 100%;
-	min-height: 44px;
-	padding: 8px 12px;
-	color: var(--muted);
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	font-size: 13px;
-	font-weight: 600;
-}
-.wallet-picker-manual:hover {
-	color: var(--white);
-	border-color: var(--violet);
-}
 @media (max-width: 600px) {
 	.wallet-picker {
 		inset: auto 0 max(8px, env(safe-area-inset-bottom));
 		width: calc(100% - 16px);
 	}
-	.wallet-picker-header {
-		padding-inline: 18px;
-	}
-	.wallet-picker-body,
-	.wallet-picker-footer {
+	.wallet-picker-header,
+	.wallet-picker-body {
 		padding-inline: 18px;
 	}
 }

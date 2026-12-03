@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronRight, Keyboard, Wallet, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -19,6 +19,26 @@ type WalletChoice = {
 	connect: ConnectFeature["connect"];
 };
 const walletIcon = /^data:image\/(?:svg\+xml|webp|png|gif);base64,/i;
+
+function WalletOptionIcon({ icon }: { icon: string }) {
+	const [failedIcon, setFailedIcon] = useState<string | null>(null);
+	return (
+		<span className="wallet-option-icon">
+			{walletIcon.test(icon) && failedIcon !== icon ? (
+				<Image
+					src={icon}
+					width={34}
+					height={34}
+					unoptimized
+					alt=""
+					onError={() => setFailedIcon(icon)}
+				/>
+			) : (
+				<Wallet size={17} aria-hidden />
+			)}
+		</span>
+	);
+}
 
 export function WalletForm({
 	challenge,
@@ -314,21 +334,7 @@ export function WalletForm({
 										className="wallet-option"
 										onClick={() => void connect(wallet)}
 									>
-										<span className="wallet-option-icon">
-											<Wallet size={17} aria-hidden />
-											{walletIcon.test(wallet.icon) && (
-												<Image
-													src={wallet.icon}
-													width={34}
-													height={34}
-													unoptimized
-													alt=""
-													onError={(event) => {
-														event.currentTarget.hidden = true;
-													}}
-												/>
-											)}
-										</span>
+										<WalletOptionIcon icon={wallet.icon} />
 										<span className="wallet-option-name">{wallet.name}</span>
 										<ChevronRight size={17} aria-hidden />
 									</button>
@@ -338,24 +344,9 @@ export function WalletForm({
 					) : (
 						<div className="wallet-picker-empty">
 							<strong>No wallets detected</strong>
-							<p>
-								Open SolWrap in your wallet’s browser or enter a public address
-								below.
-							</p>
+							<p>Open SolWrap in your wallet’s browser to connect.</p>
 						</div>
 					)}
-				</div>
-				<div className="wallet-picker-footer">
-					<button
-						type="button"
-						className="wallet-picker-manual"
-						onClick={() => {
-							dialog.current?.close();
-							field.current?.focus();
-						}}
-					>
-						<Keyboard size={18} aria-hidden /> Enter address manually
-					</button>
 				</div>
 			</dialog>
 		</div>
