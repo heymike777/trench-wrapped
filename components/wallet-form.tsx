@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Wallet } from "lucide-react";
+import { ArrowRight, ChevronRight, Keyboard, Wallet, X } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isAddress } from "@/lib/wallet";
@@ -12,7 +13,12 @@ type ConnectFeature = {
 };
 let mobileWallet: Promise<void> | undefined;
 
-type WalletChoice = { name: string; connect: ConnectFeature["connect"] };
+type WalletChoice = {
+	name: string;
+	icon: string;
+	connect: ConnectFeature["connect"];
+};
+const walletIcon = /^data:image\/(?:svg\+xml|webp|png|gif);base64,/i;
 
 export function WalletForm({
 	challenge,
@@ -22,14 +28,20 @@ export function WalletForm({
 	liveConfigured?: boolean;
 }) {
 	const [address, setAddress] = useState("");
-	const [choices, setChoices] = useState<WalletChoice[] | null>(null);
+	const [choices, setChoices] = useState<WalletChoice[] | "loading" | "error">(
+		"loading",
+	);
 	const [busy, setBusy] = useState(false);
 	const [ready, setReady] = useState(false);
-	const [connecting, setConnecting] = useState(false);
+	const [connecting, setConnecting] = useState<string | null>(null);
 	const [error, setError] = useState("");
+	const [walletError, setWalletError] = useState("");
 	const router = useRouter();
 	const field = useRef<HTMLInputElement>(null);
 	const dialog = useRef<HTMLDialogElement>(null);
+	const walletTrigger = useRef<HTMLButtonElement>(null);
+	const walletTitle = useRef<HTMLHeadingElement>(null);
+	const discovery = useRef(0);
 
 	useEffect(() => {
 		setReady(true);
@@ -85,7 +97,17 @@ export function WalletForm({
 	}
 
 	async function pickWallet() {
+		const picker = dialog.current;
+		if (!picker) return;
+		const attempt = ++discovery.current;
 		setError("");
+		setWalletError("");
+		setChoices("loading");
+		if (!picker.open) {
+			walletTrigger.current?.focus();
+			picker.showModal();
+		}
+		walletTitle.current?.focus();
 		try {
 			const { getWallets } = await import("@wallet-standard/app");
 			if (
@@ -118,22 +140,31 @@ export function WalletForm({
 					const feature = wallet.features["standard:connect"] as
 						| ConnectFeature
 						| undefined;
-					return feature?.connect &&
+					return typeof feature?.connect === "function" &&
 						wallet.chains.some((chain) => chain.startsWith("solana:"))
-						? [{ name: wallet.name, connect: () => feature.connect() }]
+						? [
+								{
+									name: wallet.name,
+									icon: wallet.icon,
+									connect: () => feature.connect(),
+								},
+							]
 						: [];
 				});
+			if (attempt !== discovery.current || !picker.open) return;
 			setChoices([
 				...new Map(wallets.map((wallet) => [wallet.name, wallet])).values(),
 			]);
-			dialog.current?.showModal();
 		} catch {
-			setError("Wallet discovery failed. You can paste your address.");
+			if (attempt === discovery.current && picker.open) setChoices("error");
 		}
 	}
 
 	async function connect(wallet: WalletChoice) {
-		setConnecting(true);
+		const draft = field.current?.value;
+		setConnecting(wallet.name);
+		// Wallet adapters may open their own dialog, so release the top layer first.
+		dialog.current?.close();
 		try {
 			const result = await wallet.connect();
 			const account = result.accounts.find(
@@ -142,16 +173,16 @@ export function WalletForm({
 					isAddress(account.address),
 			);
 			if (!account) throw new Error("No Solana wallet available");
+			if (!field.current || field.current.value !== draft) return;
 			setAddress(account.address);
-			dialog.current?.close();
-			field.current?.focus();
+			field.current.focus();
 		} catch {
-			dialog.current?.close();
-			setError(
-				"Couldn’t connect. Unlock your wallet and try again, or paste your address.",
-			);
+			if (field.current && field.current.value === draft)
+				setWalletError(
+					`Couldn’t connect to ${wallet.name}. Unlock it and try again.`,
+				);
 		} finally {
-			setConnecting(false);
+			setConnecting(null);
 		}
 	}
 
@@ -170,6 +201,7 @@ export function WalletForm({
 						onChange={(event) => {
 							setAddress(event.target.value);
 							setError("");
+							setWalletError("");
 						}}
 						placeholder="Wallet address or SNS name"
 						inputMode="text"
@@ -211,47 +243,120 @@ export function WalletForm({
 			</form>
 			<div className="wallet-alternatives">
 				<button
+					ref={walletTrigger}
 					type="button"
 					className="text-button"
-					disabled={!ready}
+					disabled={!ready || connecting !== null}
+					aria-haspopup="dialog"
 					onClick={pickWallet}
 				>
-					<Wallet size={16} aria-hidden /> Connect wallet
+					<Wallet size={16} aria-hidden />{" "}
+					{connecting ? "Waiting for wallet…" : "Connect wallet"}
 				</button>
 			</div>
+			<span className="sr-only" role="status">
+				{connecting && `Waiting for ${connecting}`}
+			</span>
+			{walletError && (
+				<p className="form-message" role="alert">
+					{walletError}
+				</p>
+			)}
 			<dialog
 				ref={dialog}
-				className="wallet-dialog"
-				aria-labelledby="wallet-dialog-title"
+				className="wallet-picker"
+				aria-labelledby="wallet-picker-title"
+				aria-describedby="wallet-picker-description"
 			>
-				<h2 id="wallet-dialog-title">Connect a Solana wallet</h2>
-				<p>SolWrap reads your public address to fill in the form.</p>
-				{choices?.length ? (
-					choices.map((wallet) => (
-						<button
-							key={wallet.name}
-							className="secondary-button"
-							type="button"
-							disabled={connecting}
-							onClick={() => {
-								dialog.current?.close();
-								void connect(wallet);
-							}}
-						>
-							{wallet.name}
-						</button>
-					))
-				) : (
-					<p>
-						No Solana wallet was found in this browser. You can paste an address
-						or open this page in a wallet browser.
+				<div className="wallet-picker-header">
+					<span className="wallet-picker-mark">
+						<Wallet size={22} aria-hidden />
+					</span>
+					<h2 id="wallet-picker-title" ref={walletTitle} tabIndex={-1}>
+						Connect wallet
+					</h2>
+					<p id="wallet-picker-description">
+						Choose a Solana wallet to fill in your public address.
 					</p>
-				)}
-				<form method="dialog">
-					<button type="submit" className="text-button">
-						Close
+					<button
+						type="button"
+						className="wallet-picker-close"
+						aria-label="Close wallet picker"
+						onClick={() => dialog.current?.close()}
+					>
+						<X size={19} aria-hidden />
 					</button>
-				</form>
+				</div>
+				<div className="wallet-picker-body">
+					{choices === "error" ? (
+						<div className="wallet-picker-empty">
+							<p role="alert">Couldn’t find wallets in this browser.</p>
+							<button
+								type="button"
+								className="secondary-button"
+								onClick={pickWallet}
+							>
+								Try again
+							</button>
+						</div>
+					) : choices === "loading" ? (
+						<div className="wallet-options" role="status">
+							<span className="sr-only">Finding Solana wallets…</span>
+							<div className="wallet-option wallet-option-loading" />
+							<div className="wallet-option wallet-option-loading" />
+						</div>
+					) : choices.length ? (
+						<ul className="wallet-options" aria-label="Available wallets">
+							{choices.map((wallet) => (
+								<li key={wallet.name}>
+									<button
+										type="button"
+										className="wallet-option"
+										onClick={() => void connect(wallet)}
+									>
+										<span className="wallet-option-icon">
+											<Wallet size={17} aria-hidden />
+											{walletIcon.test(wallet.icon) && (
+												<Image
+													src={wallet.icon}
+													width={34}
+													height={34}
+													unoptimized
+													alt=""
+													onError={(event) => {
+														event.currentTarget.hidden = true;
+													}}
+												/>
+											)}
+										</span>
+										<span className="wallet-option-name">{wallet.name}</span>
+										<ChevronRight size={17} aria-hidden />
+									</button>
+								</li>
+							))}
+						</ul>
+					) : (
+						<div className="wallet-picker-empty">
+							<strong>No wallets detected</strong>
+							<p>
+								Open SolWrap in your wallet’s browser or enter a public address
+								below.
+							</p>
+						</div>
+					)}
+				</div>
+				<div className="wallet-picker-footer">
+					<button
+						type="button"
+						className="wallet-picker-manual"
+						onClick={() => {
+							dialog.current?.close();
+							field.current?.focus();
+						}}
+					>
+						<Keyboard size={18} aria-hidden /> Enter address manually
+					</button>
+				</div>
 			</dialog>
 		</div>
 	);

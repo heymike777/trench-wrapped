@@ -276,6 +276,209 @@ button:disabled {
 	display: flex;
 	margin-top: 6px;
 }
+.wallet-picker {
+	position: fixed;
+	inset: 0;
+	width: min(440px, calc(100% - 32px));
+	max-height: min(680px, calc(100dvh - 32px));
+	margin: auto;
+	color: var(--white);
+	background:
+		radial-gradient(
+			ellipse at 8% 0%,
+			color-mix(in srgb, var(--violet) 16%, transparent),
+			transparent 49%
+		),
+		var(--panel);
+	border: 1px solid var(--border);
+	border-radius: 22px;
+	box-shadow: 0 24px 80px color-mix(in srgb, var(--ink) 80%, transparent);
+	overflow: hidden;
+}
+.wallet-picker[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.wallet-picker::backdrop {
+	background: color-mix(in srgb, var(--ink) 72%, transparent);
+	backdrop-filter: blur(6px);
+}
+html:has(.wallet-picker[open]) {
+	overflow: hidden;
+}
+.wallet-picker-header {
+	position: relative;
+	padding: 24px 24px 16px;
+}
+.wallet-picker-mark {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, var(--lime) 36%, transparent);
+	background: color-mix(in srgb, var(--lime) 13%, var(--panel));
+	color: var(--lime);
+	margin-bottom: 14px;
+}
+.wallet-picker-header h2 {
+	font: 700 clamp(28px, 6vw, 36px) / 1.06 var(--display);
+	letter-spacing: -0.06em;
+	margin-bottom: 6px;
+}
+.wallet-picker-header h2:focus {
+	outline: none;
+}
+.wallet-picker-header p,
+.wallet-picker-empty p {
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+.wallet-picker-close {
+	position: absolute;
+	inset: 16px 16px auto auto;
+	display: grid;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	color: var(--muted);
+	background: color-mix(in srgb, var(--ink) 37%, transparent);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+}
+.wallet-picker-close:hover {
+	border-color: var(--violet);
+	color: var(--white);
+}
+.wallet-picker-body {
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 4px 24px 8px;
+}
+.wallet-options {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.wallet-option {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 13px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--ink) 46%, var(--panel));
+	text-align: left;
+}
+button.wallet-option:hover {
+	border-color: color-mix(in srgb, var(--lime) 52%, var(--border));
+	background: color-mix(in srgb, var(--lime) 7%, var(--panel));
+}
+.wallet-option-icon {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 9px;
+	overflow: hidden;
+	background: var(--panel);
+	color: var(--violet);
+}
+.wallet-option-icon img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.wallet-option-name {
+	font-size: 14px;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+.wallet-option > svg {
+	color: var(--subtle);
+}
+.wallet-option:hover > svg {
+	color: var(--lime);
+}
+.wallet-option-loading {
+	background:
+		linear-gradient(var(--border), var(--border)) 13px center / 34px 34px
+		no-repeat,
+		linear-gradient(var(--border), var(--border)) 59px center / 84px 12px
+		no-repeat,
+		color-mix(in srgb, var(--ink) 46%, var(--panel));
+}
+.wallet-picker-empty {
+	display: grid;
+	justify-items: start;
+	gap: 6px;
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--ink) 46%, var(--panel));
+}
+.wallet-picker-empty strong {
+	font: 650 16px / 1.25 var(--display);
+}
+.wallet-picker-footer {
+	padding: 12px 24px 20px;
+}
+.wallet-picker-manual {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 12px;
+	color: var(--muted);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	font-size: 13px;
+	font-weight: 600;
+}
+.wallet-picker-manual:hover {
+	color: var(--white);
+	border-color: var(--violet);
+}
+@media (max-width: 600px) {
+	.wallet-picker {
+		inset: auto 0 max(8px, env(safe-area-inset-bottom));
+		width: calc(100% - 16px);
+	}
+	.wallet-picker-header {
+		padding-inline: 18px;
+	}
+	.wallet-picker-body,
+	.wallet-picker-footer {
+		padding-inline: 18px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.wallet-picker[open] {
+		animation: wallet-picker-enter 180ms ease-out both;
+	}
+	@keyframes wallet-picker-enter {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+}
 .hero-art {
 	border: 1px solid #342a45;
 	position: relative;
