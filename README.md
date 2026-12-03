@@ -68,7 +68,7 @@ flowchart LR
   Sampler --> Store
 ```
 
-Deploy the repository’s `main` branch to Vercel with Node.js 22 or later. Set the server-only `COINGECKO_API_KEY` and connect a private Vercel Blob store. The connection supplies `BLOB_READ_WRITE_TOKEN`. An Upstash Redis store configured with the two `UPSTASH_REDIS_REST_*` variables also works and takes precedence. Set `NEXT_PUBLIC_APP_URL` to the canonical production origin if overriding the Vercel system URL. Local runs can keep derived jobs in the ignored `.solwrap/` directory. Production uses shared storage for live reviews. The Hobby deployment admits up to eight reviews per client per hour and 170 reviews across the project per UTC month to stay within the Blob operation allowance.
+The Vercel project automatically deploys pushes to `main` to production. Use Node.js 22 or later. Set the server-only `COINGECKO_API_KEY` and connect a private Vercel Blob store. The connection supplies `BLOB_READ_WRITE_TOKEN`. An Upstash Redis store configured with the two `UPSTASH_REDIS_REST_*` variables also works and takes precedence. Set `NEXT_PUBLIC_APP_URL` to the canonical production origin if overriding the Vercel system URL. Local runs can keep derived jobs in the ignored `.solwrap/` directory. Production uses shared storage for live reviews. The Hobby deployment admits up to eight reviews per client per hour and 170 reviews across the project per UTC month to stay within the Blob operation allowance.
 
 To collect the first Insights snapshot, run `pnpm baseline 3000` with the deployment’s shared storage credentials and Analyst key. The optional GitHub workflow supports the Redis configuration. Insights opens at 1,000 usable wallet records.
 
