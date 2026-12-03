@@ -282,6 +282,7 @@ export async function generateWrap(
 		timezone,
 		notes,
 		partial: histories.missing.length > 0,
+		covered: histories.covered,
 	});
 	const version = createHash("sha256")
 		.update(JSON.stringify(story))

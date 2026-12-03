@@ -6,6 +6,7 @@ import type { Trade } from "../lib/cg/schemas";
 import { account, baseAssets, normalize } from "../lib/ledger/accounting";
 import { makeStory } from "../lib/ledger/features";
 import { collectTrades, DAY, END, START, windows } from "../lib/ledger/windows";
+import { tradingCalendar } from "../lib/trading-calendar";
 
 const token = "test-token";
 const row = (
@@ -161,5 +162,30 @@ describe("available story metrics", () => {
 		const story = makeStory({ ...input, swaps: [] });
 		expect(story.slides.map((slide) => slide.id)).toEqual(["intro", "summary"]);
 		expect(story.slides[0].description).toMatch(/no counted swaps/);
+	});
+
+	it("preserves missing days separately from zero activity and observed swaps", () => {
+		const story = makeStory({
+			...input,
+			asOf: START + 3 * DAY,
+			partial: true,
+			covered: [
+				{ from: START, to: START + DAY },
+				{ from: START + 2 * DAY, to: START + 3 * DAY },
+			],
+		});
+		const calendar = story.slides.find(
+			(slide) => slide.id === "calendar",
+		)?.calendar;
+		if (!calendar) throw new Error("Missing trading calendar");
+		const cells = tradingCalendar(calendar, story.asOf).cells;
+		expect(cells.slice(0, 4).map(({ count, state }) => [count, state])).toEqual(
+			[
+				[2, "covered"],
+				[null, "missing"],
+				[0, "covered"],
+				[null, "future"],
+			],
+		);
 	});
 });

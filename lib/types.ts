@@ -11,6 +11,7 @@ export type Highlight = {
 	money?: boolean;
 	percent?: boolean;
 };
+export type TradingCalendar = { year: number; days: (number | null)[] };
 export type Slide = {
 	id: string;
 	label: string;
@@ -23,6 +24,7 @@ export type Slide = {
 	highlights?: Highlight[];
 	bars?: { label: string; value: number }[];
 	trend?: number[];
+	calendar?: TradingCalendar;
 	tone?: "lime" | "pink" | "violet" | "mint";
 };
 export type Wrap = {

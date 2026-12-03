@@ -27,6 +27,7 @@ import {
 	useState,
 } from "react";
 import { Attribution, Brand } from "@/components/brand";
+import { TradingCalendar } from "@/components/trading-calendar";
 import {
 	cardUrl,
 	display,
@@ -269,7 +270,7 @@ export function Story({
 		if (
 			event.pointerType === "mouse" ||
 			(event.target instanceof Element &&
-				event.target.closest("button,a,summary,details"))
+				event.target.closest("button,a,summary,details,.trading-calendar"))
 		)
 			return;
 		const rectangle = event.currentTarget.getBoundingClientRect();
@@ -461,6 +462,13 @@ export function Story({
 						</div>
 					)}
 					<p>{slide.description}</p>
+					{slide.calendar && (
+						<TradingCalendar
+							data={slide.calendar}
+							asOf={wrap.asOf}
+							onInspect={() => setPaused(true)}
+						/>
+					)}
 					{slide.trend && !(hideMoney && slide.id === "pnl") && (
 						<Sparkline series={slide.trend} />
 					)}

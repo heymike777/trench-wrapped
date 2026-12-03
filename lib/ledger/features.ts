@@ -9,7 +9,7 @@ import {
 	type Swap,
 	zero,
 } from "./accounting";
-import { DAY, END, START } from "./windows";
+import { DAY, END, START, type Window, YEAR } from "./windows";
 
 export type Candle = [number, number, number, number, number, number];
 export type Market = [number, number][];
@@ -33,6 +33,7 @@ type Inputs = {
 	timezone?: string;
 	notes: string[];
 	partial?: boolean;
+	covered?: Window[];
 	label: string;
 };
 
@@ -401,8 +402,11 @@ export function makeStory(
 			tone: "lime",
 		},
 	];
+	const busiest = [...byDay].reduce<[string, number] | undefined>(
+		(peak, entry) => (!peak || entry[1] > peak[1] ? entry : peak),
+		undefined,
+	);
 	if (swaps.length) {
-		const busiest = [...byDay].sort((a, b) => b[1] - a[1])[0];
 		slides.push({
 			id: "activity",
 			label: "Trading activity",
@@ -416,6 +420,33 @@ export function makeStory(
 				{ label: "Active UTC days", value: String(byDay.size) },
 				{ label: "Reported volume", value: volume.toString(), money: true },
 				...(busiest ? [{ label: "Busiest UTC day", value: busiest[0] }] : []),
+			],
+			tone: "lime",
+		});
+	}
+	if (input.covered?.length) {
+		const covered = input.covered;
+		slides.push({
+			id: "calendar",
+			label: "Trading calendar",
+			title: "Your year, day by day.",
+			description: "Counted swaps by UTC day. Brighter days had more activity.",
+			calendar: {
+				year: YEAR,
+				days: Array.from({ length: (END - START) / DAY }, (_, index) => {
+					const start = START + index * DAY;
+					return covered.some(({ from, to }) => start >= from && start < to)
+						? (byDay.get(day(start)) ?? 0)
+						: null;
+				}),
+			},
+			highlights: [
+				{ label: "Active days", value: String(byDay.size) },
+				{
+					label: "Longest streak",
+					value: `${longest} ${longest === 1 ? "day" : "days"}`,
+				},
+				...(busiest ? [{ label: "Busiest day", value: busiest[0] }] : []),
 			],
 			tone: "lime",
 		});

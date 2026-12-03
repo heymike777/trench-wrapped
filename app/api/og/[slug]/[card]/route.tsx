@@ -8,6 +8,7 @@ import { display, displayHighlight } from "@/lib/presentation";
 import type { Source } from "@/lib/types";
 import { getWrap } from "@/lib/wraps";
 import { BattleImage } from "./battle-image";
+import { CalendarImage } from "./calendar-image";
 
 export const runtime = "nodejs";
 const theme = {
@@ -17,12 +18,12 @@ const theme = {
 	violet: "#ad8bff",
 };
 const assets = new Map<string, Promise<string>>();
-let battleFonts:
+let cardFonts:
 	| Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>
 	| undefined;
 
-function loadBattleFonts() {
-	battleFonts ??= Promise.all(
+function loadCardFonts() {
+	cardFonts ??= Promise.all(
 		(
 			[
 				["Regular", 400],
@@ -36,7 +37,7 @@ function loadBattleFonts() {
 			weight,
 		})),
 	);
-	return battleFonts;
+	return cardFonts;
 }
 
 function asset(name: string, type: string) {
@@ -103,7 +104,7 @@ export async function GET(
 					src: await sourceMark(source),
 				})),
 			),
-			loadBattleFonts(),
+			loadCardFonts(),
 		]);
 		return pngResponse(
 			new ImageResponse(
@@ -128,8 +129,11 @@ export async function GET(
 		slide.highlights?.filter((item) => !hideMoney || !item.money).slice(0, 3) ??
 		[];
 	const portrait = await cardPortrait(slide.portrait);
-	const art = portrait ?? (await asset("eclipse-card.jpg", "jpeg"));
+	const art = slide.calendar
+		? undefined
+		: (portrait ?? (await asset("eclipse-card.jpg", "jpeg")));
 	const mark = await sourceMark(wrap.source);
+	const fonts = slide.calendar ? await loadCardFonts() : undefined;
 
 	const rendered = new ImageResponse(
 		<div
@@ -141,23 +145,26 @@ export async function GET(
 				height,
 				background: "#0b0b12",
 				color: "#f7f6fb",
+				...(fonts ? { fontFamily: "Space Grotesk" } : {}),
 				position: "relative",
 				padding: story ? "220px 76px 320px" : "44px 55px",
 				overflow: "hidden",
 			}}
 		>
-			<img
-				src={art}
-				width={portrait ? (story ? 760 : 530) : story ? 1080 : 670}
-				height={portrait ? (story ? 760 : 530) : story ? 1080 : 670}
-				alt=""
-				style={{
-					position: "absolute",
-					right: portrait ? (story ? 8 : -22) : story ? 0 : -95,
-					bottom: portrait ? (story ? 230 : 67) : story ? 105 : -30,
-					opacity: portrait ? 0.85 : story ? 0.62 : 0.48,
-				}}
-			/>
+			{art && (
+				<img
+					src={art}
+					width={portrait ? (story ? 760 : 530) : story ? 1080 : 670}
+					height={portrait ? (story ? 760 : 530) : story ? 1080 : 670}
+					alt=""
+					style={{
+						position: "absolute",
+						right: portrait ? (story ? 8 : -22) : story ? 0 : -95,
+						bottom: portrait ? (story ? 230 : 67) : story ? 105 : -30,
+						opacity: portrait ? 0.85 : story ? 0.62 : 0.48,
+					}}
+				/>
+			)}
 			<div style={{ display: "flex", flexDirection: "column" }}>
 				<div
 					style={{
@@ -172,35 +179,39 @@ export async function GET(
 				<div
 					style={{
 						display: "flex",
-						marginTop: story ? 98 : 67,
+						marginTop: slide.calendar ? (story ? 78 : 32) : story ? 98 : 67,
 						fontSize: story ? 26 : 20,
 						color: "#ddd8e9",
 						textTransform: "uppercase",
 						letterSpacing: 4,
 					}}
 				>
-					{slide.label}
+					{slide.calendar
+						? `${slide.label} · ${slide.calendar.year}`
+						: slide.label}
 				</div>
-				<div
-					style={{
-						display: "flex",
-						marginTop: 16,
-						fontWeight: 700,
-						fontSize: story
-							? value.length > 14
-								? 84
-								: 130
-							: value.length > 14
-								? 65
-								: 97,
-						lineHeight: 1.03,
-						color: accent,
-						maxWidth: story ? 920 : 730,
-						overflowWrap: "break-word",
-					}}
-				>
-					{value}
-				</div>
+				{value && (
+					<div
+						style={{
+							display: "flex",
+							marginTop: 16,
+							fontWeight: 700,
+							fontSize: story
+								? value.length > 14
+									? 84
+									: 130
+								: value.length > 14
+									? 65
+									: 97,
+							lineHeight: 1.03,
+							color: accent,
+							maxWidth: story ? 920 : 730,
+							overflowWrap: "break-word",
+						}}
+					>
+						{value}
+					</div>
+				)}
 				<div
 					style={{
 						display: "flex",
@@ -213,6 +224,9 @@ export async function GET(
 				>
 					{slide.title}
 				</div>
+				{slide.calendar && (
+					<CalendarImage data={slide.calendar} asOf={wrap.asOf} story={story} />
+				)}
 				{highlights.length > 0 && (
 					<div
 						style={{
@@ -294,7 +308,7 @@ export async function GET(
 				</div>
 			</div>
 		</div>,
-		{ width, height },
+		fonts ? { width, height, fonts } : { width, height },
 	);
 	return pngResponse(rendered);
 }

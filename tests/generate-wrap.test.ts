@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { generateWrap } from "../lib/live";
 import { baseAssets } from "../lib/ledger/accounting";
+import { tradingCalendar } from "../lib/trading-calendar";
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -90,6 +91,16 @@ it("builds a wallet story using the time-windowed CoinGecko contract", async () 
 	const progress = vi.fn(async () => {});
 	const wrap = await generateWrap("test", wallet, "UTC", progress);
 	expect(wrap.slides.find((slide) => slide.id === "pnl")?.value).toBe("46");
+	const calendar = wrap.slides.find(
+		(slide) => slide.id === "calendar",
+	)?.calendar;
+	if (!calendar) throw new Error("Missing trading calendar");
+	expect(calendar.days).toHaveLength(365);
+	expect(calendar.days.slice(0, 3)).toEqual([0, 2, null]);
+	const chart = tradingCalendar(calendar, wrap.asOf);
+	expect(chart.weeks).toHaveLength(53);
+	expect(chart.halves[1][0].month).toBe("Jul");
+	expect(chart.cells[2]).toMatchObject({ date: "2026-01-03", state: "future" });
 	expect(wrap.compare.roi).toBe(46);
 	expect(
 		wrap.notes.some((note) => note.includes("within the stated tolerance")),
