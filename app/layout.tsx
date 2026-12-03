@@ -3,7 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-import { Install } from "@/components/install";
+import { RegisterServiceWorker } from "@/components/service-worker";
 
 const appUrl =
 	process.env.NEXT_PUBLIC_APP_URL ||
@@ -35,7 +35,7 @@ export default function RootLayout({
 		<html lang="en">
 			<body>
 				{children}
-				<Install />
+				<RegisterServiceWorker />
 			</body>
 		</html>
 	);

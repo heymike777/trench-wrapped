@@ -167,7 +167,7 @@ test("read-only Solana Action returns attributed metadata and links to the recap
 	);
 });
 
-test("installed app can reopen the most recent redacted story offline", async ({
+test("the last viewed story is available offline without an install button", async ({
 	page,
 	context,
 }) => {
@@ -180,6 +180,16 @@ test("installed app can reopen the most recent redacted story offline", async ({
 	});
 	await page.reload();
 	await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+	expect(
+		await page.evaluate(() =>
+			window.dispatchEvent(
+				new Event("beforeinstallprompt", { cancelable: true }),
+			),
+		),
+	).toBe(true);
+	await expect(
+		page.getByRole("button", { name: "Install SolWrap" }),
+	).toHaveCount(0);
 	await context.setOffline(true);
 	await page.goto("/w/sample");
 	await expect(page.getByText("Last viewed story")).toBeVisible();
