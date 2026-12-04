@@ -1,4 +1,4 @@
-const CACHE = "solwrap-v2";
+const CACHE = "solwrap-v3";
 self.addEventListener("install", (event) => {
 	event.waitUntil(
 		caches
@@ -7,6 +7,7 @@ self.addEventListener("install", (event) => {
 				cache.addAll([
 					"/offline.html",
 					"/offline-story.js",
+					"/date-format.mjs",
 					"/icon-192.png",
 					"/eclipse.webp",
 				]),
@@ -38,6 +39,7 @@ self.addEventListener("fetch", (event) => {
 		url.pathname.startsWith("/_next/static/") ||
 		[
 			"/offline-story.js",
+			"/date-format.mjs",
 			"/icon-192.png",
 			"/eclipse.webp",
 			"/coingecko.png",

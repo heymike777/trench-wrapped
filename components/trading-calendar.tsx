@@ -1,3 +1,4 @@
+import { CalendarDays } from "lucide-react";
 import { type CSSProperties, useId, useMemo, useState } from "react";
 import {
 	calendarDayLabel,
@@ -84,15 +85,26 @@ export function TradingCalendar({
 			</div>
 			<div className="calendar-inspect">
 				<label htmlFor={id}>Inspect a day</label>
-				<input
-					id={id}
-					type="date"
-					min={`${data.year}-01-01`}
-					max={`${data.year}-12-31`}
-					value={date}
-					onFocus={onInspect}
-					onChange={(event) => setDate(event.target.value)}
-				/>
+				<div className="calendar-date-picker">
+					<span aria-hidden="true">{selected?.label ?? "Choose a date"}</span>
+					<CalendarDays size={16} aria-hidden />
+					<input
+						id={id}
+						type="date"
+						min={`${data.year}-01-01`}
+						max={`${data.year}-12-31`}
+						value={date}
+						onFocus={onInspect}
+						onClick={(event) => {
+							try {
+								event.currentTarget.showPicker?.();
+							} catch {
+								// The browser's native date input remains available.
+							}
+						}}
+						onChange={(event) => setDate(event.target.value)}
+					/>
+				</div>
 				<output htmlFor={id}>
 					{selected
 						? calendarDayLabel(selected)

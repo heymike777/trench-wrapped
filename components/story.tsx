@@ -37,12 +37,9 @@ import {
 } from "@/lib/presentation";
 import { hasPortrait } from "@/lib/archetype-art";
 import type { Job, Wrap } from "@/lib/types";
+import { formatDate, formatDatesInText } from "@/public/date-format.mjs";
 
 const DURATION = 6500;
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-	dateStyle: "medium",
-	timeZone: "UTC",
-});
 
 export function PendingStory({ slug, first }: { slug: string; first: Job }) {
 	const [state, setState] = useState(first);
@@ -463,7 +460,7 @@ export function Story({
 							{display(slide, hideMoney)}
 						</div>
 					)}
-					<p>{slide.description}</p>
+					<p>{formatDatesInText(slide.description)}</p>
 					{slide.calendar && (
 						<TradingCalendar
 							data={slide.calendar}
@@ -521,7 +518,7 @@ export function Story({
 							: Date.parse(wrap.asOf) < Date.UTC(2027, 0, 1)
 								? "2026 so far"
 								: "2026 review"}{" "}
-						· {dateFormat.format(new Date(wrap.asOf))} UTC
+						· {formatDate(wrap.asOf)} UTC
 					</span>
 				</div>
 			</article>
@@ -614,7 +611,7 @@ export function Story({
 			>
 				<summary>Coverage and API calls</summary>
 				{wrap.notes.map((note) => (
-					<p key={note}>{note}</p>
+					<p key={note}>{formatDatesInText(note)}</p>
 				))}
 				<ul>
 					{wrap.calls.map((call) => (

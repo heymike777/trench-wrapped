@@ -8,6 +8,8 @@ import Image from "next/image";
 import { Header, Footer } from "@/components/brand";
 import { WalletForm } from "@/components/wallet-form";
 import { liveWalletsEnabled } from "@/lib/live-config";
+import { END, START } from "@/lib/ledger/windows";
+import { formatDate } from "@/public/date-format.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +57,9 @@ export default function Home() {
 							26<span>.</span>
 						</div>
 						<div className="art-bottom">
-							<span>JAN 01 – DEC 31 · UTC</span>
+							<span>
+								{formatDate(START)} – {formatDate(END - 1)} · UTC
+							</span>
 							<span className="orbit-bars" />
 						</div>
 					</div>

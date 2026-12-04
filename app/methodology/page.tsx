@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Methodology" };
 const sections = [
 	[
 		"The review period",
-		"The 2026 review begins January 1 at 00:00 UTC and ends at the earlier of the review date or January 1, 2027. CoinGecko receives successive 29-day queries. We deduplicate by trade ID and exclude rows flagged as anomalous. Trade count excludes priced rows below $0.05. Reported volume includes those rows. Each reported row can be a single pool leg in a multi-hop transaction.",
+		"The review begins Jan 1, 2026 at 00:00 UTC and ends at the earlier of the review date or Jan 1, 2027. CoinGecko receives successive 29-day queries. We deduplicate by trade ID and exclude rows flagged as anomalous. Trade count excludes priced rows below $0.05. Reported volume includes those rows. Each reported row can be a single pool leg in a multi-hop transaction.",
 	],
 	[
 		"Token inventory and PnL",

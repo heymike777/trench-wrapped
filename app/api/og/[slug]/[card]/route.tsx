@@ -7,6 +7,7 @@ import { battleParticipant, compare } from "@/lib/battle";
 import { display, displayHighlight } from "@/lib/presentation";
 import type { Source } from "@/lib/types";
 import { getWrap } from "@/lib/wraps";
+import { formatDate, formatDatesInText } from "@/public/date-format.mjs";
 import { BattleImage } from "./battle-image";
 import { CalendarImage } from "./calendar-image";
 
@@ -271,8 +272,10 @@ export async function GET(
 						color: "#ebe7f2",
 					}}
 				>
-					<span>{wrap.sample ?? wrap.label}</span>
-					<span>{wrap.asOf.slice(0, 10)} UTC</span>
+					<span>
+						{wrap.sample ? formatDatesInText(wrap.sample) : wrap.label}
+					</span>
+					<span>{formatDate(wrap.asOf)} UTC</span>
 				</div>
 				<div
 					style={{

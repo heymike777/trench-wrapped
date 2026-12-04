@@ -1,3 +1,5 @@
+import { formatDate, formatDatesInText } from "./date-format.mjs";
+
 const root = document.querySelector("#saved");
 const title = document.querySelector("#saved-title");
 const value = document.querySelector("#saved-value");
@@ -15,8 +17,8 @@ try {
 			const slide = saved.slides[current];
 			title.textContent = slide.title;
 			value.textContent = slide.value;
-			detail.textContent = slide.description;
-			status.textContent = `${current + 1} / ${saved.slides.length} · ${saved.asOf} UTC`;
+			detail.textContent = formatDatesInText(slide.description);
+			status.textContent = `${current + 1} / ${saved.slides.length} · ${formatDate(saved.asOf)} UTC`;
 			back.disabled = current === 0;
 			next.disabled = current === saved.slides.length - 1;
 		}

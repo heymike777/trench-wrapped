@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Attribution, Footer, Header } from "@/components/brand";
 import { histogram, loadBaseline } from "@/lib/insights";
+import { formatDate } from "@/public/date-format.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "State of Solana Degens 2026" };
@@ -82,7 +83,7 @@ export default async function Insights() {
 				{sample && n >= 1000 ? (
 					<>
 						<p>
-							Snapshot {sample.asOf.slice(0, 10)} UTC · {sample.pools} pools ·{" "}
+							Snapshot {formatDate(sample.asOf)} UTC · {sample.pools} pools ·{" "}
 							{counts.format(n)} usable wallets
 						</p>
 						<div className="insights-grid">

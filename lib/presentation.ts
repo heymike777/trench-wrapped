@@ -1,3 +1,4 @@
+import { formatDatesInText } from "../public/date-format.mjs";
 import type { Highlight, Slide } from "./types";
 
 const usd = new Intl.NumberFormat("en-US", {
@@ -49,7 +50,7 @@ export function displayHighlight(detail: Highlight) {
 		? money(detail.value)
 		: detail.percent
 			? pct(detail.value)
-			: detail.value;
+			: formatDatesInText(detail.value);
 }
 
 export function cardUrl(

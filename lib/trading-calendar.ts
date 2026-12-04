@@ -1,3 +1,4 @@
+import { formatDate } from "../public/date-format.mjs";
 import type { TradingCalendar } from "./types";
 
 export const calendarWeekdays = [
@@ -12,10 +13,6 @@ export const calendarWeekdays = [
 const dayMs = 86_400_000;
 const monthFormat = new Intl.DateTimeFormat("en-US", {
 	month: "short",
-	timeZone: "UTC",
-});
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-	dateStyle: "medium",
 	timeZone: "UTC",
 });
 
@@ -43,7 +40,7 @@ export function tradingCalendar(calendar: TradingCalendar, asOf: string) {
 					: "covered";
 		return {
 			date: date.toISOString().slice(0, 10),
-			label: dayFormat.format(date),
+			label: formatDate(date),
 			state,
 			count,
 			color:

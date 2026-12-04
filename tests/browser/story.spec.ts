@@ -40,6 +40,7 @@ test("mobile landing, wallet validation, recorded story and downloadable cards",
 	await expect(
 		page.getByRole("heading", { name: "The year in swaps." }),
 	).toBeVisible();
+	await expect(page.locator(".story-highlights")).toContainText("Dec 2, 2026");
 	await page.getByRole("button", { name: "Matched realized PnL" }).click();
 	await expect(page.locator(".story-value")).toContainText("$");
 	await page.getByRole("button", { name: "Hide dollar amounts" }).click();
@@ -193,6 +194,9 @@ test("the last viewed story is available offline without an install button", asy
 	await context.setOffline(true);
 	await page.goto("/w/sample");
 	await expect(page.getByText("Last viewed story")).toBeVisible();
+	await expect(page.locator("#saved-position")).toContainText(
+		"Dec 2, 2026 UTC",
+	);
 	await page.getByRole("button", { name: "Next" }).click();
 	await expect(
 		page.getByRole("heading", { name: "The year in swaps." }),
